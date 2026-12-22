@@ -8,10 +8,24 @@ import type { NextConfig } from "next";
  * berawalan NEXT_PUBLIC_), jadi di sini dipetain ke nama NEXT_PUBLIC_*
  * pas build. Nilainya memang publik (ikut ke browser), bukan rahasia.
  */
+/**
+ * Nilai yang di-copy langsung dari snippet firebaseConfig sering kebawa
+ * tanda kutip dan koma di ujungnya (`"AIza...",`). Itu dibersihin di sini,
+ * kalau nggak Firebase nolak kuncinya.
+ */
+const clean = (raw: string) => {
+  let v = raw.trim();
+  for (let i = 0; i < 3; i++) {
+    v = v.replace(/[,;]+$/, "").trim();
+    v = v.replace(/^["'`]+|["'`]+$/g, "").trim();
+  }
+  return v;
+};
+
 const pick = (...names: string[]) => {
   for (const n of names) {
     const v = process.env[n];
-    if (v) return v.trim();
+    if (v && clean(v)) return clean(v);
   }
   return "";
 };
