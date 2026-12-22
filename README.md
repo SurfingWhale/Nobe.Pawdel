@@ -37,8 +37,12 @@ langsung tiap simpan.
    Rules → tempel isi `firestore.rules` → Publish.
 4. **Admin** → Firestore → Start collection `admins` → Document ID = email
    Google admin (persis), field bebas (mis. `role: "owner"`).
-5. **Vercel** → Settings → Environment Variables → isi enam
-   `NEXT_PUBLIC_FIREBASE_*` dari `.env.local.example` → Redeploy.
+5. **Vercel** → Settings → Environment Variables → isi config Firebase →
+   Redeploy. Dua gaya nama sama-sama jalan: `NEXT_PUBLIC_FIREBASE_API_KEY`
+   dst. (lihat `.env.local.example`), atau persis nama kunci firebaseConfig
+   (`apiKey`, `authDomain`, `projectId`, `storageBucket`,
+   `messagingSenderId`, `appId`, `measurementId`). Pemetaannya di
+   `next.config.ts`.
 
 ## Dev lokal
 
