@@ -1,0 +1,120 @@
+"use client";
+
+import { onAuthStateChanged, type User } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { useEffect, useState } from "react";
+import { auth, authErrorMessage, db, firebaseEnabled, loginWithGoogle, logout } from "@/lib/firebase";
+import ArticlesAdmin from "./ArticlesAdmin";
+import EventsAdmin from "./EventsAdmin";
+import { Btn } from "./ui";
+
+type Gate = "loading" | "out" | "checking" | "denied" | "admin";
+
+export default function AdminApp() {
+  const [user, setUser] = useState<User | null>(null);
+  const [gate, setGate] = useState<Gate>(firebaseEnabled ? "loading" : "out");
+  const [tab, setTab] = useState<"events" | "articles">("events");
+  const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!auth || !db) return;
+    return onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (!u) return setGate("out");
+      setGate("checking");
+      try {
+        // Rules cuma ngizinin baca dokumen admins/{email} punya sendiri.
+        const snap = await getDoc(doc(db!, "admins", u.email ?? "-"));
+        setGate(snap.exists() ? "admin" : "denied");
+      } catch {
+        setGate("denied");
+      }
+    });
+  }, []);
+
+  if (!firebaseEnabled) {
+    return (
+      <Shell>
+        <h1 className="font-display text-4xl uppercase">Admin belum nyala</h1>
+        <p className="mt-3 max-w-lg text-muted">
+          Environment variable Firebase belum dipasang di Vercel. Langkahnya ada di README repo
+          (bagian “Setup sekali”).
+        </p>
+      </Shell>
+    );
+  }
+
+  if (gate === "loading" || gate === "checking") {
+    return <Shell><p className="font-bold">Ngecek akses…</p></Shell>;
+  }
+
+  if (gate === "out") {
+    return (
+      <Shell>
+        <p className="eyebrow text-nobe">Panel club</p>
+        <h1 className="mt-2 font-display text-5xl uppercase">Admin</h1>
+        <p className="mt-3 text-muted">Masuk pakai akun Google admin buat upload flyer dan nulis artikel.</p>
+        <Btn
+          className="mt-6"
+          onClick={async () => {
+            setErr(null);
+            try {
+              await loginWithGoogle();
+            } catch (e) {
+              setErr(authErrorMessage(e));
+            }
+          }}
+        >
+          Masuk pakai Google
+        </Btn>
+        {err ? <p className="mt-3 font-bold text-red-700">{err}</p> : null}
+      </Shell>
+    );
+  }
+
+  if (gate === "denied") {
+    return (
+      <Shell>
+        <h1 className="font-display text-4xl uppercase">Bukan akun admin</h1>
+        <p className="mt-3 text-muted">
+          {user?.email} belum terdaftar sebagai admin. Admin ditambah lewat koleksi{" "}
+          <code className="rounded bg-cream px-1">admins</code> di Firestore (ID dokumen = email).
+        </p>
+        <Btn tone="ghost" className="mt-6" onClick={logout}>Ganti akun</Btn>
+      </Shell>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="eyebrow text-nobe">Panel club</p>
+          <h1 className="font-display text-4xl uppercase leading-none">Admin</h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden text-sm text-muted sm:inline">{user?.email}</span>
+          <Btn tone="ghost" onClick={logout}>Keluar</Btn>
+        </div>
+      </div>
+      <div role="tablist" className="mb-6 inline-flex rounded-full border-4 border-ink bg-paper p-1">
+        {(["events", "articles"] as const).map((t) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={`rounded-full px-5 py-2 text-sm font-extrabold uppercase tracking-wide ${tab === t ? "bg-nobe text-paper" : ""}`}
+          >
+            {t === "events" ? "Event & flyer" : "Artikel"}
+          </button>
+        ))}
+      </div>
+      {tab === "events" ? <EventsAdmin /> : <ArticlesAdmin />}
+    </div>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return <div className="mx-auto max-w-2xl px-4 py-20 sm:px-6">{children}</div>;
+}

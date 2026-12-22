@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import ShareButtons from "@/components/ShareButtons";
+import { getArticle } from "@/lib/firestoreRest";
+import { formatIsoDate } from "@/lib/format";
+import { Markdown, plainText } from "@/lib/markdown";
+import { mediaUrl } from "@/lib/media";
+import { SITE_URL } from "@/lib/site";
+
+export const revalidate = 60;
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const a = await getArticle(slug);
+  if (!a) return { title: "Artikel gak ketemu" };
+  const description = a.excerpt || plainText(a.body);
+  const image = a.ogId ? `${SITE_URL}${mediaUrl(a.ogId)}` : undefined;
+  return {
+    title: a.title,
+    description,
+    alternates: { canonical: `/articles/${a.slug}` },
+    openGraph: {
+      type: "article",
+      title: a.title,
+      description,
+      url: `${SITE_URL}/articles/${a.slug}`,
+      publishedTime: a.publishedAt || undefined,
+      images: image ? [{ url: image }] : undefined,
+    },
+    twitter: { card: "summary_large_image", title: a.title, description, images: image ? [image] : undefined },
+  };
+}
+
+export default async function ArticlePage({ params }: Props) {
+  const { slug } = await params;
+  const a = await getArticle(slug);
+  if (!a) notFound();
+  const url = `${SITE_URL}/articles/${a.slug}`;
+  return (
+    <article>
+      <header className="border-b-4 border-ink bg-nobe text-paper">
+        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+          <Link href="/articles" className="eyebrow text-ball hover:underline">← Semua artikel</Link>
+          <h1 className="mt-4 font-display text-4xl uppercase leading-[0.95] sm:text-6xl">{a.title}</h1>
+          {a.excerpt ? <p className="mt-4 text-lg font-semibold text-paper/90">{a.excerpt}</p> : null}
+          <p className="mt-4 eyebrow text-paper/70">{formatIsoDate(a.publishedAt)}</p>
+        </div>
+        <div className="varsity-stripes h-4 border-t-4 border-ink" aria-hidden />
+      </header>
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        {a.coverId ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={mediaUrl(a.coverId)} alt="" className="mb-10 w-full rounded-3xl border-4 border-ink block-shadow" />
+        ) : null}
+        <div className="prose-nobe">
+          <Markdown source={a.body} />
+        </div>
+        <div className="mt-12 rounded-3xl border-4 border-ink bg-nobe p-6">
+          <p className="mb-4 font-display text-2xl uppercase text-paper">Share ke tim kamu</p>
+          <ShareButtons url={url} text={a.title} />
+        </div>
+      </div>
+    </article>
+  );
+}

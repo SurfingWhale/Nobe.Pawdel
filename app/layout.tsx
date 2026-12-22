@@ -1,0 +1,59 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo, Archivo_Black, Graduate } from "next/font/google";
+import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
+import { DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
+import "./globals.css";
+
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  weight: "400",
+  subsets: ["latin"],
+});
+const graduate = Graduate({
+  variable: "--font-graduate",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const TITLE = `${SITE_NAME} — ${TAGLINE}`;
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: `%s — ${SITE_NAME}` },
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+export const viewport: Viewport = { themeColor: "#109b58" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id">
+      <body
+        className={`${archivo.variable} ${archivoBlack.variable} ${graduate.variable} antialiased`}
+      >
+        <a
+          href="#main"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 bg-ink px-4 py-2 text-xs font-bold uppercase tracking-widest text-paper transition-transform focus:translate-y-0"
+        >
+          Langsung ke konten
+        </a>
+        <Nav />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <Footer />
+      </body>
+    </html>
+  );
+}
