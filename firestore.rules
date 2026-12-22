@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// NOBE Pawdel Club
+//
+// Rules ini GAK ikut deploy Vercel. Tiap file ini berubah, deploy sendiri:
+//   firebase deploy --only firestore:rules --project <project-id>
+// atau tempel isinya di Firebase console → Firestore → Rules → Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = email yang punya dokumen di koleksi `admins` (ID dokumen =
+    // email persis). Ditambah manual lewat console, gak bisa ditulis dari
+    // situs. Email admin sengaja gak ditulis di repo publik ini.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    match /admins/{email} {
+      // Cuma pemilik email itu yang bisa ngecek dirinya admin atau bukan.
+      allow read: if request.auth != null && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    // Gambar (flyer, cover artikel) sebagai base64. Publik kebaca karena
+    // dipajang di situs dan di preview WhatsApp. Gak pernah di-update:
+    // ganti gambar = dokumen baru.
+    match /media/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['data', 'type', 'w', 'h', 'createdAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 1000000
+        && request.resource.data.type in ['image/jpeg', 'image/png'];
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    match /articles/{slug} {
+      // Draft cuma kebaca admin. Query publik wajib pakai filter
+      // published == true (lihat lib/firestoreRest.ts).
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /events/{slug} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      function eventOpen() {
+        return get(/databases/$(database)/documents/events/$(slug)).data.status == 'open';
+      }
+
+      // Daftar peserta yang tampil publik: nama + foto profil Google aja.
+      match /participants/{uid} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && request.auth.uid == uid
+          && eventOpen()
+          && request.resource.data.keys().hasOnly(['name', 'photoURL', 'joinedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.photoURL is string
+          && request.resource.data.photoURL.size() <= 600
+          && request.resource.data.joinedAt == request.time;
+        allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+        allow update: if false;
+      }
+
+      // Kontak peserta (email + WA). Cuma admin yang bisa baca, biar gak
+      // bisa ditarik orang lain.
+      match /contacts/{uid} {
+        allow read: if isAdmin();
+        allow create: if request.auth != null
+          && request.auth.uid == uid
+          && eventOpen()
+          && request.resource.data.keys().hasOnly(['name', 'email', 'wa', 'joinedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.wa is string
+          && request.resource.data.wa.size() <= 20
+          && request.resource.data.joinedAt == request.time;
+        allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+        allow update: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
