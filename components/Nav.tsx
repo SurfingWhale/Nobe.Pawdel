@@ -27,12 +27,12 @@ export default function Nav() {
             Pawdel Club
           </span>
         </Link>
-        <ul className="flex items-center gap-1 sm:gap-2">
+        <ul className="flex shrink-0 items-center sm:gap-2">
           {LINKS.map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}
-                className="rounded-full px-3 py-1.5 text-sm font-extrabold uppercase tracking-wide hover:bg-nobe hover:text-paper"
+                className="rounded-full px-2 py-1.5 text-xs sm:px-3 sm:text-sm font-extrabold uppercase tracking-wide hover:bg-nobe hover:text-paper"
               >
                 {l.label}
               </Link>
