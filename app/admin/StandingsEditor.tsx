@@ -11,8 +11,8 @@ const COLS = [
   { key: "points", label: "Poin" },
 ] as const;
 
-const cellCls = "w-full min-w-0 rounded-lg border-2 border-ink bg-paper px-2 py-1.5 font-semibold";
-const gridCls = "grid grid-cols-[1fr_3.2rem_3.8rem_3.2rem_1.75rem] items-center gap-1.5";
+const cellCls = "w-full min-w-0 rounded-lg border-2 border-ink bg-paper px-1.5 py-1.5 font-semibold";
+const gridCls = "grid grid-cols-[1fr_2.4rem_2.9rem_2.6rem_1.1rem] items-center gap-1 sm:grid-cols-[1fr_4rem_4.5rem_4rem_1.75rem] sm:gap-1.5";
 
 /** Form klasemen: isi nama + angka, urutannya otomatis dari poin. */
 export default function StandingsEditor({
@@ -34,7 +34,7 @@ export default function StandingsEditor({
     <div className="rounded-2xl border-4 border-ink bg-paper p-3">
       <p className="font-extrabold uppercase">Klasemen</p>
       <p className="mb-2 text-xs text-muted">Urutannya otomatis dari poin paling tinggi.</p>
-      <div className={`${gridCls} mb-1 text-[0.65rem] font-extrabold uppercase text-muted`}>
+      <div className={`${gridCls} mb-1 text-[0.55rem] font-extrabold sm:text-[0.65rem] uppercase text-muted`}>
         <span>Nama / tim</span>
         {COLS.map((c) => <span key={c.key} className="text-center">{c.label}</span>)}
         <span />
