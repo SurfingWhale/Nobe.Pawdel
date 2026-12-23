@@ -7,6 +7,7 @@ import EmptyState from "@/components/EmptyState";
 import EventCard from "@/components/EventCard";
 import Marquee from "@/components/Marquee";
 import ScrollBox from "@/components/ScrollBox";
+import Wordmark from "@/components/Wordmark";
 import { listArticles, listEvents, splitEvents } from "@/lib/firestoreRest";
 import { todayJakarta } from "@/lib/format";
 
@@ -48,7 +49,7 @@ export default async function Home() {
               Padel community · Est. 2026
             </p>
             <h1 className="mt-6 font-display leading-[0.82] tracking-tight">
-              <span className="block text-[26vw] sm:text-[11rem] md:text-[9.5rem] lg:text-[11.5rem]">NOBE</span>
+              <Wordmark className="block h-auto w-full max-w-xl" />
               <span className="mt-3 block text-[1.05rem] font-sans font-extrabold tracking-[0.55em] sm:text-xl">
                 PAWDEL CLUB
               </span>

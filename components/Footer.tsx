@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Wordmark from "./Wordmark";
 
 export default function Footer() {
   return (
@@ -6,7 +7,7 @@ export default function Footer() {
       <div className="varsity-stripes h-6 opacity-90" aria-hidden />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
         <div>
-          <p className="font-display text-[22vw] leading-[0.8] text-nobe sm:text-[9rem]">NOBE</p>
+          <Wordmark className="h-auto w-full max-w-lg text-nobe" />
           <p className="mt-3 text-sm font-extrabold uppercase tracking-[0.5em]">Pawdel Club</p>
           <p className="mt-4 max-w-sm text-sm text-cream/70">
             Now Begin Padel. Komunitas padel buat yang baru mulai sampai yang udah

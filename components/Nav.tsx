@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Wordmark from "./Wordmark";
 
 const LINKS = [
   { href: "/events", label: "Event" },
@@ -20,9 +21,7 @@ export default function Nav() {
             className="h-9 w-auto"
             priority
           />
-          <span className="font-display text-2xl leading-none tracking-tight text-nobe">
-            NOBE
-          </span>
+          <Wordmark className="h-3 w-auto text-nobe min-[360px]:h-4 sm:h-5" />
           <span className="hidden text-[0.6rem] font-extrabold uppercase tracking-[0.35em] text-ink sm:inline">
             Pawdel Club
           </span>

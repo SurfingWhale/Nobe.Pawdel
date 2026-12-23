@@ -1,3 +1,5 @@
+import { WORDMARK_PATH, WORDMARK_W } from "./Wordmark";
+
 /** Kaos club, gaya merch: blok warna + wordmark NOBE di dada. */
 export default function ClubTee({
   body = "#109b58",
@@ -26,10 +28,8 @@ export default function ClubTee({
       <path d="M88 22 C96 40 112 50 130 50 C148 50 164 40 172 22" fill="none" stroke={trim} strokeWidth="10" />
       <path d="M14 64 L36 110" stroke={ink} strokeWidth="8" />
       <path d="M246 64 L224 110" stroke={ink} strokeWidth="8" />
-      <text x="130" y="128" textAnchor="middle" fill={ink} fontSize="46" style={{ fontFamily: "var(--font-archivo-black)" }}>
-        NOBE
-      </text>
-      <text x="130" y="150" textAnchor="middle" fill={ink} fontSize="11" fontWeight="800" letterSpacing="6" style={{ fontFamily: "var(--font-archivo)" }}>
+      <path d={WORDMARK_PATH} fill={ink} fillRule="evenodd" transform={`translate(72 109) scale(${116 / WORDMARK_W})`} />
+      <text x="130" y="150" textAnchor="middle" fill={ink} fontSize="11" fontWeight="800" letterSpacing="3" style={{ fontFamily: "var(--font-archivo)" }}>
         PAWDEL CLUB
       </text>
       {number ? (

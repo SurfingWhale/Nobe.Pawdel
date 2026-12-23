@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ShareButtons from "@/components/ShareButtons";
+import Wordmark from "@/components/Wordmark";
 import { getEvent } from "@/lib/firestoreRest";
 import { dateParts, todayJakarta } from "@/lib/format";
 import { Markdown, plainText } from "@/lib/markdown";
@@ -70,7 +71,7 @@ export default async function EventPage({ params }: Props) {
                 className="max-h-[36rem] w-full rounded-2xl border-4 border-ink bg-paper object-contain block-shadow"
               />
             ) : (
-              <div className="grid aspect-[4/5] place-items-center rounded-2xl border-4 border-ink bg-nobe font-display text-7xl text-paper">NOBE</div>
+              <div className="grid aspect-[4/5] place-items-center rounded-2xl border-4 border-ink bg-nobe text-paper"><Wordmark className="h-auto w-3/4" /></div>
             )}
           </div>
           <div className="text-paper">
