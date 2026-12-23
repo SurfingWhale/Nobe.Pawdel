@@ -205,7 +205,7 @@ export default async function Home() {
 
       {/* CTA */}
       <section className="bg-nobe text-paper">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <h2 className="max-w-2xl font-display text-4xl uppercase leading-[0.95] sm:text-6xl">
             Sesi berikutnya, <span className="text-ball">kamu ikut?</span>
           </h2>
