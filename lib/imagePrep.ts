@@ -63,6 +63,12 @@ function encode(
   throw new Error("Gambarnya kegedean, coba file yang lebih kecil.");
 }
 
+/** Foto di dalam artikel: satu versi aja, gak perlu versi preview WA. */
+export async function preparePhoto(file: File) {
+  if (!file.type.startsWith("image/")) throw new Error("File-nya harus gambar.");
+  return encode(await loadBitmap(file), 1400, 600_000);
+}
+
 export async function prepareImage(file: File) {
   if (!file.type.startsWith("image/")) throw new Error("File-nya harus gambar.");
   const src = await loadBitmap(file);

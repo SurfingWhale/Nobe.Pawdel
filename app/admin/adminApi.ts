@@ -2,7 +2,7 @@
 
 import { collection, deleteDoc, doc, setDoc, type Firestore } from "firebase/firestore";
 import { auth } from "@/lib/firebase";
-import { prepareImage } from "@/lib/imagePrep";
+import { prepareImage, preparePhoto } from "@/lib/imagePrep";
 
 /** Simpen satu gambar jadi dua dokumen media (full + og). Balikin ID-nya. */
 export async function uploadImage(db: Firestore, file: File) {
@@ -15,6 +15,14 @@ export async function uploadImage(db: Firestore, file: File) {
     setDoc(ogRef, { data: og.data, type: "image/jpeg", w: og.w, h: og.h, createdAt }),
   ]);
   return { fullId: fullRef.id, ogId: ogRef.id, w: full.w, h: full.h, kb: Math.round(full.bytes / 1024) };
+}
+
+/** Simpen satu foto buat isi artikel. Balikin ID-nya. */
+export async function uploadPhoto(db: Firestore, file: File) {
+  const p = await preparePhoto(file);
+  const ref = doc(collection(db, "media"));
+  await setDoc(ref, { data: p.data, type: "image/jpeg", w: p.w, h: p.h, createdAt: new Date().toISOString() });
+  return ref.id;
 }
 
 export async function deleteMedia(db: Firestore, ids: string[]) {

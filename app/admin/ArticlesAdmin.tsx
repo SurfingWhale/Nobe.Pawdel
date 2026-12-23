@@ -1,14 +1,16 @@
 "use client";
 
 import { collection, deleteDoc, doc, getDoc, onSnapshot, setDoc } from "firebase/firestore";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ScrollBox from "@/components/ScrollBox";
 import { db } from "@/lib/firebase";
 import { formatIsoDate, slugify } from "@/lib/format";
-import { Markdown } from "@/lib/markdown";
+import { bodyMediaIds, Markdown } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
+import { putStandings, readStandings } from "@/lib/standings";
 import type { Article } from "@/lib/types";
-import { deleteMedia, randomSuffix, revalidate, uploadImage } from "./adminApi";
+import { deleteMedia, randomSuffix, revalidate, uploadImage, uploadPhoto } from "./adminApi";
+import StandingsEditor from "./StandingsEditor";
 import { Btn, Field, inputCls, Panel } from "./ui";
 
 const EMPTY: Article = {
@@ -31,6 +33,8 @@ export default function ArticlesAdmin() {
   const [showPreview, setShowPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [standings, setStandings] = useState(false);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!db) return;
@@ -51,7 +55,37 @@ export default function ArticlesAdmin() {
   const isNew = !draft.slug;
   const set = <K extends keyof Article>(k: K, v: Article[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
+  /** Upload foto-foto terus selipin di posisi kursor (atau di akhir). */
+  async function addPhotos(files: File[]) {
+    if (!db || !files.length) return;
+    const at = bodyRef.current?.selectionStart || draft.body.length;
+    setBusy(true);
+    const ids: string[] = [];
+    let failed = 0;
+    for (const [i, f] of files.entries()) {
+      setMsg(`Nyimpen foto ${i + 1} dari ${files.length}…`);
+      try {
+        ids.push(await uploadPhoto(db, f));
+      } catch (err) {
+        console.error(err);
+        failed++;
+      }
+    }
+    if (ids.length) {
+      const block = ids.map((id) => `![](/media/${id})`).join("\n");
+      setDraft((d) => ({
+        ...d,
+        body: `${d.body.slice(0, at).trimEnd()}\n\n${block}\n\n${d.body.slice(at).trimStart()}`.trimStart(),
+      }));
+    }
+    setBusy(false);
+    setMsg(
+      `${ids.length} foto masuk ke isi artikel.${failed ? ` ${failed} foto gagal, coba lagi.` : ""} Jangan lupa pencet ${isNew ? "Publish" : "Simpan"}.`,
+    );
+  }
+
   function startNew() {
+    setStandings(false);
     setDraft(EMPTY);
     setFile(null);
     setMsg(null);
@@ -76,6 +110,7 @@ export default function ArticlesAdmin() {
         media = { coverId: up.fullId, ogId: up.ogId };
       }
       const now = new Date().toISOString();
+      const before = bodyMediaIds(items.find((a) => a.slug === slug)?.body ?? "");
       const data: Article = {
         slug,
         title: draft.title.trim().slice(0, 160),
@@ -88,6 +123,8 @@ export default function ArticlesAdmin() {
       };
       await setDoc(doc(db, "articles", slug), data);
       if (file && !isNew) await deleteMedia(db, old);
+      const kept = bodyMediaIds(data.body);
+      await deleteMedia(db, before.filter((id) => !kept.includes(id)));
       await revalidate(["/", "/articles", `/articles/${slug}`]);
       setDraft(data);
       setFile(null);
@@ -106,7 +143,8 @@ export default function ArticlesAdmin() {
     setBusy(true);
     try {
       await deleteDoc(doc(db, "articles", draft.slug));
-      await deleteMedia(db, [draft.coverId, draft.ogId]);
+      const saved = items.find((a) => a.slug === draft.slug)?.body ?? "";
+      await deleteMedia(db, [draft.coverId, draft.ogId, ...new Set([...bodyMediaIds(saved), ...bodyMediaIds(draft.body)])]);
       await revalidate(["/", "/articles", `/articles/${draft.slug}`]);
       startNew();
       setMsg("Artikel dihapus.");
@@ -128,6 +166,7 @@ export default function ArticlesAdmin() {
                   <button
                     type="button"
                     onClick={() => {
+                      setStandings(false);
                       setDraft(a);
                       setFile(null);
                       setMsg(null);
@@ -183,9 +222,41 @@ export default function ArticlesAdmin() {
                   className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border-2 file:border-ink file:bg-ball file:px-3 file:py-1 file:font-bold"
                 />
               </Field>
+              <div className="space-y-3">
               <Field label="Isi" hint="## judul · **tebal** · - poin · > kutipan · [teks](https://link)">
-                <textarea className={`${inputCls} h-72 font-normal`} value={draft.body} onChange={(e) => set("body", e.target.value)} required />
+                <textarea ref={bodyRef} className={`${inputCls} h-72 font-normal`} value={draft.body} onChange={(e) => set("body", e.target.value)} required />
               </Field>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className={`cursor-pointer rounded-full border-4 border-ink bg-ball px-4 py-1.5 text-sm font-extrabold uppercase block-shadow-sm focus-within:ring-4 focus-within:ring-ball ${busy ? "pointer-events-none opacity-50" : ""}`}>
+                  + Foto
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={busy}
+                    className="sr-only"
+                    onChange={(e) => {
+                      const files = [...(e.target.files ?? [])];
+                      e.target.value = "";
+                      void addPhotos(files);
+                    }}
+                  />
+                </label>
+                <Btn type="button" tone="ghost" disabled={busy} onClick={() => setStandings((v) => !v)}>Klasemen</Btn>
+                <span className="text-xs text-muted">Foto bisa pilih banyak sekaligus. Keterangan foto ditulis di dalam [ ].</span>
+              </div>
+              {standings ? (
+                <StandingsEditor
+                  initial={readStandings(draft.body)}
+                  onClose={() => setStandings(false)}
+                  onSave={(rows) => {
+                    set("body", putStandings(draft.body, rows));
+                    setStandings(false);
+                    setMsg("Klasemen masuk ke isi artikel. Cek di Pratinjau, terus simpan.");
+                  }}
+                />
+              ) : null}
+              </div>
             </div>
             <label className="flex items-center gap-2 font-bold">
               <input type="checkbox" checked={draft.published} onChange={(e) => set("published", e.target.checked)} className="h-5 w-5 accent-[#109b58]" />
