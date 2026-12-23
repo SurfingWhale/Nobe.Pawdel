@@ -156,7 +156,7 @@ export default function JoinPanel({
   }
 
   return (
-    <aside id="ikut" className="scroll-mt-24 rounded-3xl border border-ink/15 bg-cream p-5 block-shadow sm:p-6" aria-labelledby="join-title">
+    <aside id="ikut" data-cta className="scroll-mt-24 rounded-3xl border border-ink/15 bg-cream p-5 block-shadow sm:p-6" aria-labelledby="join-title">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow text-nobe">Pendaftaran</p>

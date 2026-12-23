@@ -1,8 +1,8 @@
 /** Bagian beranda yang bisa diurutin dan disembunyiin dari panel admin. */
 export const HOME_SECTIONS = {
-  podium: "Podium juara",
   gallery: "Galeri foto",
   stories: "Cerita",
+  podium: "Podium juara",
   flyers: "Event lainnya",
   club: "Kartu club",
   kit: "Club kit",
@@ -20,7 +20,7 @@ export type HomeSettings = {
 
 export const MAX_GALLERY = 40;
 export const DEFAULT_INTRO =
-  "Club padel buat yang baru pegang raket sampai yang udah hafal tiap pantulan kaca. Datang, main, ketawa, ulang minggu depan.";
+  "NOBE itu Now Begin Padel. Datang belum jago, pulang punya temen main.";
 
 const ID_RE = /^[A-Za-z0-9_-]{6,40}$/;
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);

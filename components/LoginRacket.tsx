@@ -2,23 +2,27 @@
 
 import type { User } from "firebase/auth";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Sticker from "@/components/Sticker";
-import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
+import { countdownLabel, dateParts, eventState, todayJakarta } from "@/lib/format";
 
 type Fb = typeof import("@/lib/firebase");
-/** Stiker muncul sendiri sekali, terus diem 3 hari. */
-const SNOOZE_KEY = "nobe-stiker";
-const SNOOZE_MS = 3 * 86_400_000;
-const asleep = () => {
+/**
+ * Kapan stiker nyapa sendiri:
+ *  - belum masuk: tiap situs/aplikasinya dibuka lagi (sekali per sesi)
+ *  - udah masuk : sekali sehari per event, itu pun kalau belum daftar
+ */
+const once = (store: () => Storage, key: string, val: string) => {
   try {
-    return Date.now() - Number(localStorage.getItem(SNOOZE_KEY)) < SNOOZE_MS;
+    if (store().getItem(key) === val) return false;
+    store().setItem(key, val);
+    return true;
   } catch {
-    return true; // penyimpanan diblokir: mending gak muncul daripada muncul terus
+    return false; // penyimpanan diblokir: mending gak muncul daripada muncul terus
   }
 };
-type NextEvent = { slug: string; title: string; date: string; time: string; location: string };
+type NextEvent = { slug: string; title: string; date: string; time: string; location: string; status: string };
 
 /**
  * Tombol raket yang ngambang di semua halaman: tap = pop-up login Google,
@@ -29,12 +33,14 @@ type NextEvent = { slug: string; title: string; date: string; time: string; loca
  */
 export default function LoginRacket() {
   const path = usePathname();
+  const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [fb, setFb] = useState<Fb | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [next, setNext] = useState<NextEvent | null>(null);
   const [staff, setStaff] = useState(false);
+  const [invite, setInvite] = useState(false); // stiker ajakan buat yang udah masuk
   const [msg, setMsg] = useState<string | null>(null);
   const hidden = path.startsWith("/admin");
 
@@ -73,42 +79,85 @@ export default function LoginRacket() {
   // Pindah halaman = pop-up ketutup.
   useEffect(() => dialog.current?.close(), [path]);
 
-  // Belum login: stikernya nongol sendiri di beranda & daftar event. Halaman
-  // satu event dilewat, di sana udah ada form daftarnya.
-  const [mayGreet, setMayGreet] = useState(false);
-  useEffect(() => setMayGreet(path === "/" || path === "/events" || path.startsWith("/articles")), [path]);
+  // Halaman satu event dilewat, di sana udah ada form daftarnya.
+  const greets = path === "/" || path === "/events" || path.startsWith("/articles");
   useEffect(() => {
-    if (!mayGreet || !fb || !ready || user || asleep()) return;
-    const t = window.setTimeout(() => {
-      if (!document.querySelector("dialog[open]") && !document.hidden) void open();
-    }, 2500);
-    return () => window.clearTimeout(t);
-  }, [mayGreet, fb, ready, user]);
+    if (!greets || !fb || !ready) return;
+    let gone = false;
+    const t = window.setTimeout(async () => {
+      const ev = await loadNext();
+      if (gone || document.hidden || document.querySelector("dialog[open]")) return;
+      if (!user) {
+        if (once(() => sessionStorage, "nobe-stiker", "1")) show(false);
+        return;
+      }
+      if (!ev || ev.status !== "open" || !fb.db) return;
+      const f = await import("firebase/firestore");
+      const mine = await f.getDoc(f.doc(fb.db, "events", ev.slug, "participants", user.uid)).catch(() => null);
+      if (gone || !mine || mine.exists() || document.querySelector("dialog[open]")) return;
+      if (once(() => localStorage, "nobe-ajak", `${ev.slug} ${todayJakarta()}`)) show(true);
+    }, 1800);
+    return () => {
+      gone = true;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [greets, fb, ready, user]);
+
+  // Tombol raket minggir kalau bakal nutupin tombol penting ([data-cta]).
+  const [dodge, setDodge] = useState(false);
+  useEffect(() => {
+    if (hidden) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const top = window.innerHeight - 76;
+      const left = window.innerWidth - 150;
+      setDodge([...document.querySelectorAll("[data-cta]")].some((e) => {
+        const r = e.getBoundingClientRect();
+        return r.bottom > top && r.top < window.innerHeight && r.right > left;
+      }));
+    };
+    const ask = () => {
+      frame ||= requestAnimationFrame(check);
+    };
+    ask();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+    };
+  }, [hidden, path, ready]);
 
   if (hidden || !fb) return null;
 
-  function snooze() {
-    try {
-      localStorage.setItem(SNOOZE_KEY, String(Date.now()));
-    } catch {
-      /* gak apa-apa */
-    }
+  function show(asInvite: boolean) {
+    setMsg(null);
+    setInvite(asInvite);
+    dialog.current?.showModal();
   }
 
-  async function open() {
-    setMsg(null);
-    dialog.current?.showModal();
-    snooze();
-    if (!fb?.db) return;
+  async function loadNext(): Promise<NextEvent | null> {
+    if (!fb?.db) return null;
     try {
       const f = await import("firebase/firestore");
       const snap = await f.getDocs(
-        f.query(f.collection(fb.db, "events"), f.where("date", ">=", todayJakarta()), f.orderBy("date"), f.limit(1)),
+        f.query(f.collection(fb.db, "events"), f.where("date", ">=", todayJakarta()), f.orderBy("date"), f.limit(5)),
       );
-      setNext(snap.empty ? null : { ...(snap.docs[0].data() as NextEvent), slug: snap.docs[0].id });
+      const ev = snap.docs.map((d) => ({ ...(d.data() as NextEvent), slug: d.id })).find((e) => eventState(e.date, e.time) !== "done") ?? null;
+      setNext(ev);
+      return ev;
     } catch (e) {
       console.error("[login] event terdekat:", e);
+      return null;
     }
+  }
+
+  function open() {
+    show(false);
+    void loadNext();
   }
 
   async function login() {
@@ -118,6 +167,11 @@ export default function LoginRacket() {
     } catch (e) {
       setMsg(fb!.authErrorMessage(e));
     }
+  }
+
+  function joinNext() {
+    close();
+    if (next) router.push(`/events/${next.slug}#ikut`);
   }
 
   const close = () => dialog.current?.close();
@@ -130,6 +184,7 @@ export default function LoginRacket() {
       <button
         type="button"
         onClick={open}
+        data-dodge={dodge || undefined}
         aria-label={user ? "Akun kamu" : "Masuk dan ikut main"}
         className="login-racket fixed right-4 z-40 flex items-center gap-1.5 rounded-full border border-ink/15 bg-ball py-1 pl-1.5 pr-3 text-xs font-extrabold text-ink block-shadow-sm sm:pr-4 sm:text-sm transition-transform hover:-translate-y-1"
       >
@@ -141,9 +196,9 @@ export default function LoginRacket() {
         ref={dialog}
         aria-labelledby="login-title"
         onClick={(e) => e.target === e.currentTarget && close()}
-        className={`login-pop m-auto p-0 text-ink ${user ? "w-[min(24rem,calc(100vw-2rem))] rounded-3xl bg-paper" : "w-[min(23rem,calc(100vw-1.5rem))] overflow-visible bg-transparent"}`}
+        className={`login-pop m-auto p-0 text-ink ${user && !invite ? "w-[min(24rem,calc(100vw-2rem))] rounded-3xl bg-paper" : "w-[min(23rem,calc(100vw-1.5rem))] overflow-visible bg-transparent"}`}
       >
-        {user ? (
+        {user && !invite ? (
           <div className="relative p-6 text-center">
             <button type="button" onClick={close} aria-label="Tutup" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-2xl font-bold">×</button>
             <h2 id="login-title" className="mt-4 font-display text-3xl leading-none">Hai, {first ?? "kamu"}!</h2>
@@ -168,10 +223,10 @@ export default function LoginRacket() {
           </div>
         ) : (
           <div className="relative">
-            <h2 id="login-title" className="sr-only">Yuk main! Masuk dulu</h2>
+            <h2 id="login-title" className="sr-only">{user ? "Yuk main!" : "Yuk main! Masuk dulu"}</h2>
             <button type="button" onClick={close} aria-label="Tutup" className="absolute -top-2 right-2 z-20 grid h-11 w-11 place-items-center rounded-full bg-paper text-2xl font-bold">×</button>
-            {/* Seluruh stiker = satu tombol, tap di mana aja langsung ke Google. */}
-            <button type="button" onClick={login} aria-label="Masuk pakai Google" className="sticker block w-full text-center">
+            {/* Seluruh stiker = satu tombol: ke Google, atau ke event kalau udah masuk. */}
+            <button type="button" onClick={user ? joinNext : login} aria-label={user ? "Ikut event ini" : "Masuk pakai Google"} className="sticker block w-full text-center">
               <span className="mx-auto -mb-10 block w-[62%] -rotate-3 rounded-3xl border-8 border-paper bg-nobe px-3 pb-12 pt-3 text-paper">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/brand/nobe-cat.svg" alt="" className="mx-auto h-32 w-auto" />
@@ -184,7 +239,7 @@ export default function LoginRacket() {
                 </span>
               ) : null}
               <span className={`sticker-tap relative mx-auto flex w-fit items-center gap-2.5 rounded-full bg-paper px-6 py-3 font-extrabold ring-4 ring-ball ${next ? "mt-4" : "-mt-8"}`}>
-                <GoogleIcon /> Masuk pakai Google
+                {user ? "Ikut event ini" : <><GoogleIcon /> Masuk pakai Google</>}
               </span>
             </button>
           </div>

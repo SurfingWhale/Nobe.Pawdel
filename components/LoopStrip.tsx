@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Photo } from "./PhotoGallery";
+import PlayPause from "./PlayPause";
+import { useAutoplay } from "./useAutoplay";
 
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -78,10 +80,12 @@ export default function LoopStrip({ photos, onOpen }: { photos: Photo[]; onOpen:
     box.current?.scrollTo({ left: leftFor(nearest() + dir), behavior: "smooth" });
   }
 
+  const play = useAutoplay(box, () => loop && step(1), 3200);
+
   const arrow = "grid h-11 w-11 place-items-center rounded-full bg-cream text-lg font-extrabold leading-none text-ink";
 
   return (
-    <div>
+    <div {...play.hands}>
       <div ref={box} onScroll={onScroll} role="group" aria-label="Galeri foto, geser ke samping" className="loop-strip">
         {items.map((p, i) => {
           // Cuma salinan tengah yang kebaca screen reader dan kena Tab.
@@ -102,10 +106,11 @@ export default function LoopStrip({ photos, onOpen }: { photos: Photo[]; onOpen:
           );
         })}
       </div>
-      <div className="mt-4 flex items-center justify-center gap-5">
+      <div className="mt-4 flex items-center justify-center pl-14 gap-3">
         <button type="button" onClick={() => step(-1)} aria-label="Geser ke foto sebelumnya" className={arrow}>←</button>
         <span className="w-16 text-center text-sm font-bold tabular-nums text-muted">{center + 1} / {n}</span>
         <button type="button" onClick={() => step(1)} aria-label="Geser ke foto berikutnya" className={arrow}>→</button>
+        <PlayPause on={play.on} onClick={play.toggle} className="text-muted" />
       </div>
     </div>
   );

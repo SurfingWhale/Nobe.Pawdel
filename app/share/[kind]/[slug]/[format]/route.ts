@@ -1,6 +1,6 @@
 import { itemBanner } from "@/lib/banner";
 import { getArticle, getEvent } from "@/lib/firestoreRest";
-import { dateParts, formatIsoDate, todayJakarta } from "@/lib/format";
+import { dateParts, eventState, formatIsoDate } from "@/lib/format";
 import { isFormat } from "@/lib/share";
 
 /** Banner satu event/artikel: /share/events/<slug>/og|feed|story */
@@ -10,7 +10,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ kind: string; 
     if (kind === "events") {
       const ev = await getEvent(slug);
       if (ev) {
-        const open = ev.status === "open" && ev.date >= todayJakarta();
+        const open = ev.status === "open" && eventState(ev.date, ev.time) !== "done";
         return itemBanner(
           {
             eyebrow: `${dateParts(ev.date).full}`,

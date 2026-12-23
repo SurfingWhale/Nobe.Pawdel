@@ -8,7 +8,7 @@ import { listArticles } from "@/lib/firestoreRest";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Artikel",
+  title: "Cerita",
   description: "Cerita sesi, tips main padel, dan kabar terbaru dari NOBE Pawdel Club.",
 };
 
@@ -16,9 +16,9 @@ export default async function ArticlesPage() {
   const articles = await listArticles();
   return (
     <>
-      <PageHead eyebrow="Dari club" title="Artikel" note="Recap sesi, tips main, dan cerita-cerita dari lapangan." />
+      <PageHead eyebrow="Habis main" title="Cerita" note="Pertandingan selesai. Ceritanya belum." />
       <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <ScrollBox label="Daftar artikel">
+        <ScrollBox label="Daftar cerita">
           {articles.length ? (
             <ul className="space-y-3">
               {articles.map((a) => (
@@ -26,7 +26,7 @@ export default async function ArticlesPage() {
               ))}
             </ul>
           ) : (
-            <EmptyState title="Belum ada artikel" note="Tulisan pertama lagi disiapin." />
+            <EmptyState title="Belum ada cerita" note="Tulisan pertama lagi disiapin." />
           )}
         </ScrollBox>
       </section>

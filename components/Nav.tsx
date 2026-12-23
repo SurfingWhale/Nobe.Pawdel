@@ -1,14 +1,19 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Wordmark from "./Wordmark";
 
 const LINKS = [
   { href: "/events", label: "Event" },
-  { href: "/articles", label: "Artikel" },
+  { href: "/articles", label: "Cerita" },
   { href: "/#club", label: "Club" },
 ];
 
 export default function Nav() {
+  const path = usePathname();
+  const here = (href: string) => href !== "/#club" && path.startsWith(href);
   return (
     <header className="sticky top-0 z-50 border-b border-ink/15 bg-paper/95 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -31,7 +36,8 @@ export default function Nav() {
             <li key={l.href}>
               <Link
                 href={l.href}
-                className="rounded-full px-2 py-1.5 text-xs sm:px-3 sm:text-sm font-extrabold uppercase tracking-wide hover:bg-nobe hover:text-paper"
+                aria-current={here(l.href) ? "page" : undefined}
+                className="nav-link grid min-h-11 place-items-center px-2.5 text-sm font-bold hover:text-nobe sm:px-4 sm:text-base"
               >
                 {l.label}
               </Link>

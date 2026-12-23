@@ -16,7 +16,7 @@ const url = `${SITE_URL}/events`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const today = todayJakarta();
-  const { upcoming } = splitEvents(await listEvents(), today);
+  const { upcoming } = splitEvents(await listEvents());
   const title = "Jadwal Event NOBE Pawdel Club";
   const image = `${SITE_URL}${catalogImage(upcoming, today, "og")}`;
   return {
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function EventsPage() {
-  const { upcoming, past } = splitEvents(await listEvents(), todayJakarta());
+  const { upcoming, past } = splitEvents(await listEvents());
   const today = todayJakarta();
   return (
     <>

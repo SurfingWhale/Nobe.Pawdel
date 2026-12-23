@@ -1,4 +1,5 @@
 import "server-only";
+import { eventState } from "./format";
 import type { Article, ClubEvent } from "./types";
 
 /**
@@ -181,13 +182,11 @@ export async function listJoined(slug: string): Promise<{ name: string; photo: s
   }
 }
 
-/** Event yang belum lewat duluan (terdekat dulu), lalu yang sudah lewat. */
-export function splitEvents(events: ClubEvent[], today: string) {
-  const upcoming = events
-    .filter((e) => e.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const past = events
-    .filter((e) => e.date < today)
-    .sort((a, b) => b.date.localeCompare(a.date));
-  return { upcoming, past };
+/** Event yang belum kelar duluan (terdekat dulu), lalu yang sudah lewat. */
+export function splitEvents(events: ClubEvent[]) {
+  const done = (e: ClubEvent) => eventState(e.date, e.time) === "done";
+  return {
+    upcoming: events.filter((e) => !done(e)).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)),
+    past: events.filter(done).sort((a, b) => b.date.localeCompare(a.date)),
+  };
 }

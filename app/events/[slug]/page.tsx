@@ -7,7 +7,7 @@ import Wordmark from "@/components/Wordmark";
 import EventCard from "@/components/EventCard";
 import ScrollBox from "@/components/ScrollBox";
 import { getEvent, listEvents, splitEvents } from "@/lib/firestoreRest";
-import { dateParts, todayJakarta } from "@/lib/format";
+import { dateParts, eventState } from "@/lib/format";
 import { Markdown, plainText } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
 import { FORMATS, shareImage } from "@/lib/share";
@@ -46,7 +46,7 @@ export default async function EventPage({ params }: Props) {
   const ev = await getEvent(slug);
   if (!ev) notFound();
   const d = dateParts(ev.date);
-  const past = ev.date < todayJakarta();
+  const past = eventState(ev.date, ev.time) === "done";
   const url = `${SITE_URL}/events/${ev.slug}`;
   const shareText = [
     ev.title,
@@ -55,7 +55,7 @@ export default async function EventPage({ params }: Props) {
     "",
     past ? "Lihat di sini:" : "Daftar di sini:",
   ].filter((l, i) => l || i === 3).join("\n");
-  const others = splitEvents(await listEvents(), todayJakarta()).upcoming.filter((e) => e.slug !== ev.slug);
+  const others = splitEvents(await listEvents()).upcoming.filter((e) => e.slug !== ev.slug);
 
   return (
     <article>

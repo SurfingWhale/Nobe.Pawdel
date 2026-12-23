@@ -4,7 +4,7 @@ import BannerStrip, { type Banner } from "@/components/BannerStrip";
 import ClubTee from "@/components/ClubTee";
 import { FlyerCard, NextMatch, Podium, SectionHead, StoryCard } from "@/components/home";
 import PhotoGallery from "@/components/PhotoGallery";
-import Wordmark from "@/components/Wordmark";
+import Reveal from "@/components/Reveal";
 import { fetchDoc, listArticles, listEvents, listJoined, splitEvents } from "@/lib/firestoreRest";
 import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 import { DEFAULT_INTRO, parseGallery, parseHomeSettings, resolveHomePhotos, type HomeSection } from "@/lib/homeSettings";
@@ -15,9 +15,9 @@ import { readStandings } from "@/lib/standings";
 export const revalidate = 60;
 
 const PILLARS = [
-  { title: "Main bareng", body: "Sesi rutin tiap minggu. Datang sendiri juga gak apa-apa, partner dicariin di lapangan." },
-  { title: "Naik level", body: "Drill, mini turnamen, dan tips dari yang lebih dulu main. Pelan-pelan tapi kerasa." },
-  { title: "Nongkrong club", body: "Habis main gak langsung bubar. Ngopi, ngobrol, bikin rencana sesi berikutnya." },
+  { title: "Main bareng", body: "Datang sendiri? Nanti pulang udah punya partner main." },
+  { title: "Naik level", body: "Salah pukul hari ini, rally lebih panjang minggu depan." },
+  { title: "Nongkrong club", body: "Raket udah masuk tas. Obrolannya belum selesai." },
 ];
 
 const KIT = [
@@ -36,9 +36,9 @@ export default async function Home() {
   const home = parseHomeSettings(saved);
   const show = (k: HomeSection) => !home.hidden.includes(k);
   const today = todayJakarta();
-  const { upcoming, past } = splitEvents(events, today);
+  const { upcoming, past } = splitEvents(events);
   const next = upcoming[0] ?? null;
-  const others = [...upcoming.slice(1), ...past].slice(0, 10);
+  const others = upcoming.slice(1, 9);
   // Podium & foto ngambil dari artikel recap paling baru yang punya isinya.
   const recap = articles.find((a) => readStandings(a.body).length >= 3) ?? null;
   const podium = recap ? readStandings(recap.body).slice(0, 3) : [];
@@ -67,7 +67,7 @@ export default async function Home() {
       img: mediaUrl(story.ogId || articleImage(story)),
       look: "flyer",
     } satisfies Banner] : []),
-    ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada kamu gak di sini?", img: photos[0].src, look: "photo" } satisfies Banner] : []),
+    ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada muka kamu gak?", img: photos[0].src, look: "photo" } satisfies Banner] : []),
     { href: "/events", chip: "Pemula welcome", title: "Baru pegang raket? Gas aja", meta: "Datang sendiri juga gak apa-apa", img: "/brand/nobe-cat.svg", look: "cat" },
   ];
 
@@ -76,25 +76,30 @@ export default async function Home() {
     podium: recap && podium.length === 3 ? <Podium article={recap} rows={podium} /> : null,
     gallery: photos.length >= 3 ? (
       <section id="foto" className="scroll-mt-24 overflow-hidden" aria-labelledby="foto-title">
-        <SectionHead id="foto-title" title="Muka-muka NOBE" note="Geser terus, tap buat gedein." />
+        <SectionHead id="foto-title" title="Muka-muka NOBE" note="Kenalan dulu. Siapa tahu minggu depan udah satu tim." />
         <PhotoGallery photos={photos} strip />
       </section>
     ) : null,
     stories: articles.length ? (
       <section aria-labelledby="cerita-title">
-        <SectionHead id="cerita-title" title="Cerita habis main" href="/articles" />
+        <SectionHead id="cerita-title" title="Cerita habis main" note="Pertandingan selesai. Ceritanya belum." href="/articles" />
         <ul className="strip">{articles.slice(0, 8).map((a) => <li key={a.slug}><StoryCard article={a} /></li>)}</ul>
       </section>
     ) : null,
     flyers: others.length ? (
       <section aria-labelledby="flyer-title">
-        <SectionHead id="flyer-title" title="Event lainnya" href="/events" />
-        <ul className="strip">{others.map((e) => <li key={e.slug}><FlyerCard event={e} past={e.date < today} /></li>)}</ul>
+        <SectionHead id="flyer-title" title="Masih ada jadwal lagi" note="Malam itu gak bisa? Coba yang ini." href="/events" />
+        <ul className="strip">{others.map((e) => <li key={e.slug}><FlyerCard event={e} past={false} /></li>)}</ul>
+      </section>
+    ) : past.length ? (
+      <section aria-labelledby="flyer-title">
+        <SectionHead id="flyer-title" title="Yang udah lewat" note="Udah kelar, buat diintip aja." href="/events" />
+        <ul className="strip">{past.slice(0, 8).map((e) => <li key={e.slug}><FlyerCard event={e} past /></li>)}</ul>
       </section>
     ) : null,
     club: (
       <section id="club" className="scroll-mt-24" aria-labelledby="club-title">
-        <SectionHead id="club-title" title="Bukan cuma lapangan" />
+        <SectionHead id="club-title" title="Bukan cuma lapangan" note="Datang karena padel, balik lagi karena orangnya." />
         {/* HP: geser ke samping. Layar lebar: tiga kolom. */}
         <div className="mx-auto max-w-6xl md:px-6">
         <ul className="strip md:grid md:grid-cols-3 md:gap-8 md:p-0">
@@ -102,7 +107,7 @@ export default async function Home() {
             <li key={p.title} className="w-64 md:w-auto">
               {picked.cards[i] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-2xl bg-cream object-cover object-[50%_25%]" />
+                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="shimmer aspect-[4/3] w-full rounded-2xl bg-cream object-cover object-[50%_25%]" />
               ) : null}
               <h3 className="mt-3 text-lg font-bold">{p.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-muted">{p.body}</p>
@@ -114,7 +119,7 @@ export default async function Home() {
     ),
     kit: (
       <section aria-labelledby="kit-title">
-        <SectionHead id="kit-title" title="Club kit" note="Hijau NOBE, putih bersih, dan si kucing headband." />
+        <SectionHead id="kit-title" title="Club kit" note="Green on court. NOBE off court." />
         <ul className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 sm:gap-6 sm:px-6">
           {KIT.map((k) => (
             <li key={k.name} className="text-center">
@@ -129,13 +134,21 @@ export default async function Home() {
 
   return (
     <>
+      <Reveal />
       <section className="overflow-hidden bg-nobe pb-3 text-paper sm:pb-6">
-        <div className="mx-auto max-w-6xl px-4 pb-6 pt-7 sm:px-6 sm:pb-10 sm:pt-12 md:grid md:grid-cols-[1.2fr_1fr] md:items-end md:gap-10">
-          <h1 className="font-display leading-none">
-            <Wordmark className="block h-auto w-full max-w-xl" />
-            <span className="mt-3 block font-sans text-sm font-bold sm:text-xl">Pawdel Club, now begin padel</span>
+        <div className="mx-auto max-w-6xl px-4 pb-4 pt-5 sm:px-6 sm:pb-10 sm:pt-12 lg:flex lg:items-end lg:justify-between lg:gap-10">
+          <h1 className="hero-title font-display">
+            {["Gak", "harus", "jago"].map((w, i) => <Fragment key={w}><span className="hero-word" style={{ "--i": i } as React.CSSProperties}>{w}</span> </Fragment>)}
+            <br />
+            <span className="hero-word" style={{ "--i": 4 } as React.CSSProperties}>buat</span>{" "}
+            <span className="hero-word relative text-ball" style={{ "--i": 5 } as React.CSSProperties}>
+              mulai.
+              <svg viewBox="0 0 200 14" preserveAspectRatio="none" className="absolute -bottom-[0.14em] left-0 h-[0.16em] w-full" aria-hidden>
+                <path className="hero-line" pathLength={1} d="M3 9C45 3 80 12 118 6S176 5 197 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+              </svg>
+            </span>
           </h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-paper/90 sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
+          <p className="mt-4 max-w-sm leading-relaxed text-paper/95 sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
         </div>
         <BannerStrip banners={banners} />
       </section>

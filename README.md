@@ -16,8 +16,9 @@ https://nobepawdel.vercel.app (Vercel deploy otomatis dari `main`).
 - **Cerita (artikel).** Tab Cerita: "Recap event" nyusun cerita dari data event,
   klasemen, dan jawaban singkat; "Tulis bebas" buat markdown ringan (`## judul`,
   `**tebal**`, dst.). Selalu bisa dibaca dan diedit sebelum tayang.
-- **Stiker login.** Pengunjung yang belum masuk disapa stiker "YUK MAIN!" di
-  beranda, daftar event, dan artikel. Setelah muncul sekali, diem 3 hari.
+- **Stiker "YUK MAIN!".** Nyapa di beranda, daftar event, dan cerita. Belum
+  masuk: tiap situs dibuka lagi. Udah masuk: sekali sehari per event, kalau
+  belum daftar.
 - **Banner atas.** Dirakit otomatis dari event yang akan datang, cerita
   terbaru, dan galeri.
 - **Beranda.** Tab Beranda: urutan section, yang disembunyiin, teks pembuka, dan

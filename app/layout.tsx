@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Archivo_Black, Graduate } from "next/font/google";
 import LoginRacket from "@/components/LoginRacket";
+import PageLoader from "@/components/PageLoader";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <Footer />
         <LoginRacket />
+        <PageLoader />
       </body>
     </html>
   );

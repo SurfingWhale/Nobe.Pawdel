@@ -3,6 +3,7 @@
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { collection, doc, getDocFromServer, getDocsFromServer, limit, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
+import { BallLoader } from "@/components/PageLoader";
 import { auth, authErrorMessage, db, firebaseEnabled, loginWithGoogle, logout } from "@/lib/firebase";
 import ArticlesAdmin from "./ArticlesAdmin";
 import EventsAdmin from "./EventsAdmin";
@@ -95,7 +96,7 @@ export default function AdminApp() {
   }
 
   if (gate === "loading" || gate === "checking") {
-    return <Shell><p className="font-bold">Ngecek akses…</p></Shell>;
+    return <Shell><BallLoader label="Ngecek akses…" /></Shell>;
   }
 
   if (gate === "out") {

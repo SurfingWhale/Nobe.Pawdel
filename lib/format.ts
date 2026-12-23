@@ -33,13 +33,26 @@ export function formatIsoDate(iso: string): string {
 }
 
 /** Tanggal hari ini di Jakarta, format YYYY-MM-DD. */
-export function todayJakarta(): string {
+export function todayJakarta(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jakarta",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).format(now);
+}
+
+/**
+ * Posisi event sekarang (jam Jakarta). Jam selesai dibaca dari "19:00-21:00";
+ * kalau cuma jam mulai, dianggap selesai pas ganti hari.
+ */
+export function eventState(ymd: string, time: string, now = new Date()): "soon" | "live" | "done" {
+  const today = todayJakarta(now);
+  if (ymd !== today) return ymd < today ? "done" : "soon";
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" }).format(now);
+  const [start, end] = [...time.matchAll(/(\d{1,2})[:.](\d{2})/g)].map((m) => `${m[1].padStart(2, "0")}:${m[2]}`);
+  if (!start || clock < start) return "soon";
+  return end && end > start && clock >= end ? "done" : "live";
 }
 
 /** Label hitung mundur dari tanggal event: "Malam ini", "Besok", "3 hari lagi". */
@@ -49,6 +62,10 @@ export function countdownLabel(ymd: string, time: string, today: string): string
   if (!a || !b) return "";
   const days = Math.round((a.getTime() - b.getTime()) / 86_400_000);
   if (days < 0) return "Selesai";
+  if (days === 0) {
+    const state = eventState(ymd, time);
+    if (state !== "soon") return state === "live" ? "Lagi main" : "Selesai";
+  }
   if (days === 0) return Number(time.slice(0, 2)) >= 18 ? "Malam ini" : "Hari ini";
   return days === 1 ? "Besok" : `${days} hari lagi`;
 }
