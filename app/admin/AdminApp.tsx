@@ -10,14 +10,16 @@ import EventsAdmin from "./EventsAdmin";
 import HomeAdmin from "./HomeAdmin";
 import InstallHint from "./InstallHint";
 import PhotosAdmin from "./PhotosAdmin";
+import ResultsAdmin from "./ResultsAdmin";
 import TeamAdmin from "./TeamAdmin";
 import { Btn } from "./ui";
 
-type Tab = "events" | "photos" | "articles" | "home" | "team";
+type Tab = "events" | "results" | "photos" | "articles" | "home" | "team";
 type Role = "owner" | "admin" | "editor";
-const TAB_LABEL: Record<Tab, string> = { events: "Event", photos: "Foto", articles: "Cerita", home: "Beranda", team: "Tim" };
+const TAB_LABEL: Record<Tab, string> = { events: "Event", results: "Hasil", photos: "Foto", articles: "Cerita", home: "Beranda", team: "Tim" };
 const TAB_NOTE: Record<Tab, string> = {
   events: "Banner jadwal yang bakal main. Orang daftar dari sini.",
+  results: "Isi skor dan juara habis main. Langsung tayang di beranda.",
   photos: "Drop foto aja, langsung masuk galeri beranda. Gak jadi artikel.",
   articles: "Recap habis main: cerita, klasemen, dan fotonya.",
   home: "Urutan dan isi halaman depan.",
@@ -149,7 +151,7 @@ export default function AdminApp() {
     );
   }
 
-  const tabs: Tab[] = role === "owner" ? ["events", "photos", "articles", "home", "team"] : role === "admin" ? ["events", "photos", "articles", "home"] : ["photos", "articles"];
+  const tabs: Tab[] = role === "owner" ? ["events", "results", "photos", "articles", "home", "team"] : role === "admin" ? ["events", "results", "photos", "articles", "home"] : ["photos", "articles"];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
@@ -195,7 +197,7 @@ export default function AdminApp() {
               setTab(t);
               setCreate(0);
             }}
-            className={`rounded-full min-h-10 flex-1 px-1 text-xs font-extrabold sm:flex-none sm:px-5 sm:text-sm ${tab === t ? "bg-nobe text-paper" : ""}`}
+            className={`rounded-full min-h-10 flex-auto px-1 text-[0.7rem] font-extrabold sm:flex-none sm:px-5 sm:text-sm ${tab === t ? "bg-nobe text-paper" : ""}`}
           >
             {TAB_LABEL[t]}
           </button>
@@ -208,6 +210,8 @@ export default function AdminApp() {
         <TeamAdmin owner={user?.email ?? ""} />
       ) : tab === "home" && role !== "editor" ? (
         <HomeAdmin />
+      ) : tab === "results" && role !== "editor" ? (
+        <ResultsAdmin />
       ) : tab === "events" && role !== "editor" ? (
         <EventsAdmin create={create} />
       ) : (
