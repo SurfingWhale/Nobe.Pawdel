@@ -53,8 +53,13 @@ export function bodyMediaIds(source: string): string[] {
 
 function Photos({ lines }: { lines: string[] }) {
   const many = lines.length > 1;
+  const boxed = lines.length > 6;
   return (
-    <div className={`photos ${many ? "photos-grid" : ""}`}>
+    // Galeri panjang tetap di kotak tinggi tetap, scroll di dalam.
+    <div
+      className={`photos ${many ? "photos-grid" : ""} ${boxed ? "photos-box scrollbox h-[34rem]" : ""}`}
+      {...(boxed ? { role: "region", "aria-label": "Galeri foto", tabIndex: 0 } : {})}
+    >
       {lines.map((l, i) => {
         const [, caption, id] = PHOTO_RE.exec(l.trim())!;
         return (
