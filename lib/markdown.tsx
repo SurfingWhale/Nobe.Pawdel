@@ -52,6 +52,11 @@ export function bodyMediaIds(source: string): string[] {
   return [...source.matchAll(/!\[[^\]]*\]\(\/media\/([A-Za-z0-9_-]{6,40})\)/g)].map((m) => m[1]);
 }
 
+/** Gambar buat kartu: cover, atau foto pertama di isinya kalau gak ada cover. */
+export function articleImage(a: { coverId: string; body: string }): string {
+  return a.coverId || bodyMediaIds(a.body)[0] || "";
+}
+
 function Photos({ lines }: { lines: string[] }) {
   const photos = lines.map((l) => {
     const [, caption, id] = PHOTO_RE.exec(l.trim())!;

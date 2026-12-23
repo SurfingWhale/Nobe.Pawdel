@@ -8,7 +8,7 @@ import Wordmark from "@/components/Wordmark";
 import { fetchDoc, listArticles, listEvents, listJoined, splitEvents } from "@/lib/firestoreRest";
 import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 import { DEFAULT_INTRO, parseGallery, parseHomeSettings, resolveHomePhotos, type HomeSection } from "@/lib/homeSettings";
-import { bodyMediaIds } from "@/lib/markdown";
+import { articleImage, bodyMediaIds } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
 import { readStandings } from "@/lib/standings";
 
@@ -59,12 +59,12 @@ export default async function Home() {
       img: mediaUrl(e.ogId || e.flyerId),
       look: "flyer",
     })),
-    ...(story?.coverId ? [{
+    ...(story && articleImage(story) ? [{
       href: `/articles/${story.slug}`,
       chip: "Cerita baru",
       title: story.title,
       meta: storyTop ? `Juaranya ${storyTop}. Baca ceritanya` : "Baca ceritanya",
-      img: mediaUrl(story.ogId || story.coverId),
+      img: mediaUrl(story.ogId || articleImage(story)),
       look: "flyer",
     } satisfies Banner] : []),
     ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada kamu gak di sini?", img: photos[0].src, look: "photo" } satisfies Banner] : []),

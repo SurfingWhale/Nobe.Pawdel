@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { dateParts, formatIsoDate } from "@/lib/format";
+import { articleImage } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
 import type { StandingRow } from "@/lib/standings";
 import type { Article, ClubEvent } from "@/lib/types";
@@ -89,9 +90,9 @@ export function FlyerCard({ event, past }: { event: ClubEvent; past: boolean }) 
 export function StoryCard({ article }: { article: Article }) {
   return (
     <Link href={`/articles/${article.slug}`} className="block w-72 sm:w-96">
-      {article.coverId ? (
+      {articleImage(article) ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={mediaUrl(article.coverId)} alt="" loading="lazy" className={`${cover} aspect-[3/2]`} />
+        <img src={mediaUrl(articleImage(article))} alt="" loading="lazy" className={`${cover} aspect-[3/2]`} />
       ) : <span className={`${cover} aspect-[3/2] bg-nobe`} />}
       <h3 className="mt-3 line-clamp-2 text-lg font-bold leading-snug">{article.title}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-muted">{article.excerpt || formatIsoDate(article.publishedAt)}</p>
