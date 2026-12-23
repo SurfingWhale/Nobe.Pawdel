@@ -1,5 +1,6 @@
 "use client";
 
+import { Rows } from "@/components/Skeleton";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import {
   collection,
@@ -160,7 +161,7 @@ export default function JoinPanel({
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow text-nobe">Pendaftaran</p>
-          <h2 id="join-title" className="font-display text-3xl uppercase leading-none">Ikut main</h2>
+          <h2 id="join-title" className="loud text-2xl">Ikut main</h2>
         </div>
         <p className="text-right font-varsity text-3xl leading-none">
           {people.length}
@@ -235,10 +236,10 @@ export default function JoinPanel({
         {msg ? <p className="mt-3 text-sm font-bold text-nobe-deep" role="status">{msg}</p> : null}
       </div>
 
-      <h3 className="mt-6 mb-3 font-display text-xl uppercase">Yang udah daftar</h3>
+      <h3 className="mt-6 mb-3 title text-xl">Yang udah daftar</h3>
       <ScrollBox label="Daftar peserta" height="h-80">
         {!loaded ? (
-          <p className="p-2 text-sm text-muted">Memuat…</p>
+          <Rows n={5} />
         ) : people.length ? (
           <ol className="divide-y-2 divide-ink/10">
             {people.map((p, i) => (

@@ -101,7 +101,7 @@ export default function LoopStrip({ photos, onOpen }: { photos: Photo[]; onOpen:
               aria-label={`Perbesar foto ${(i % n) + 1}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt="" loading="lazy" draggable={false} />
+              <img src={p.src} alt="" loading="lazy" draggable={false} className="shimmer" />
             </button>
           );
         })}

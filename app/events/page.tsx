@@ -36,10 +36,10 @@ export default async function EventsPage() {
       <PageHead eyebrow="Jadwal club" title="Event" note="Pilih sesi, cek flyernya, terus daftar pakai akun Google. Link tiap event bisa langsung di-share ke grup WhatsApp." />
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <div>
-          <h2 className="mb-4 font-display text-2xl uppercase">Akan datang <span className="text-nobe">({upcoming.length})</span></h2>
+          <h2 className="mb-4 loud text-xl sm:text-2xl">Akan datang <span className="text-nobe">({upcoming.length})</span></h2>
           <ScrollBox label="Event yang akan datang" height={upcoming.length ? undefined : "h-56"}>
             {upcoming.length ? (
-              <ul className="space-y-3">
+              <ul className="enter space-y-3">
                 {upcoming.map((e) => (
                   <li key={e.slug}><EventCard event={e} /></li>
                 ))}
@@ -50,10 +50,10 @@ export default async function EventsPage() {
           </ScrollBox>
         </div>
         <div>
-          <h2 className="mb-4 font-display text-2xl uppercase">Sudah lewat <span className="text-muted">({past.length})</span></h2>
+          <h2 className="mb-4 loud text-xl sm:text-2xl">Sudah lewat <span className="text-muted">({past.length})</span></h2>
           <ScrollBox label="Event yang sudah lewat">
             {past.length ? (
-              <ul className="space-y-3">
+              <ul className="enter space-y-3">
                 {past.map((e) => (
                   <li key={e.slug}><EventCard event={e} past /></li>
                 ))}
@@ -64,7 +64,7 @@ export default async function EventsPage() {
           </ScrollBox>
         </div>
         <div className="rounded-3xl border border-ink/15 bg-nobe p-6 lg:col-span-2">
-          <p className="mb-4 font-display text-2xl uppercase text-paper">Share jadwalnya</p>
+          <p className="mb-4 loud text-xl sm:text-2xl text-paper">Share jadwalnya</p>
           <ShareButtons url={url} text="Jadwal event NOBE Pawdel Club. Pilih sesi dan daftar di sini:" name="jadwal" banners={{ story: catalogImage(upcoming, today, "story"), feed: catalogImage(upcoming, today, "feed") }} />
         </div>
       </section>

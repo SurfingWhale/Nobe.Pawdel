@@ -31,7 +31,7 @@ export default async function SeasonPage() {
                 <span role="columnheader" className="text-right">Menang</span>
                 <span role="columnheader" className="text-right">Poin</span>
               </div>
-              <div role="rowgroup" tabIndex={0} className="max-h-[32rem] sm:max-h-[44rem] overflow-y-auto overscroll-y-contain">
+              <div role="rowgroup" tabIndex={0} className="enter max-h-[32rem] sm:max-h-[44rem] overflow-y-auto overscroll-y-contain">
                 {rows.map((r, i) => (
                   <div role="row" key={r.name} className={`${COLS} py-3 sm:py-4 ${i ? "border-t border-ink/20" : "bg-ball"}`}>
                     <span role="cell" className="font-varsity text-xl leading-none sm:text-3xl">{i + 1}</span>
@@ -49,7 +49,7 @@ export default async function SeasonPage() {
         </section>
         {sessions.length ? (
           <section aria-labelledby="sesi-title">
-            <h2 id="sesi-title" className="loud mb-3 text-2xl sm:text-3xl">{sessions.length} sesi dihitung</h2>
+            <h2 id="sesi-title" className="loud mb-3 text-xl sm:text-2xl">{sessions.length} sesi dihitung</h2>
             <ScrollBox label="Sesi yang dihitung" height="max-h-[26rem]">
               <ul>
                 {sessions.map((s) => (

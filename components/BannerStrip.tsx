@@ -41,20 +41,20 @@ export default function BannerStrip({ banners }: { banners: Banner[] }) {
               {b.look === "photo" ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.img} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
+                  <img src={b.img} alt="" className="shimmer absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
                   {/* Redup di bawah tulisan aja, biar kebaca di foto apa pun. */}
                   <span className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/30 to-transparent" />
                 </>
               ) : null}
               <span className={`relative z-10 min-w-0 flex-1 p-4 max-[359px]:py-2 sm:p-8 ${b.look === "photo" ? "self-end" : ""}`}>
                 <span className="block text-xs font-bold sm:text-base">{b.chip}</span>
-                <span className="loud mt-1 line-clamp-3 break-words text-xl sm:text-4xl">{b.title}</span>
+                <span className="title mt-1 line-clamp-3 break-words text-xl sm:text-4xl">{b.title}</span>
                 {b.meta ? <span className="mt-1 line-clamp-1 text-xs font-semibold sm:text-base">{b.meta}</span> : null}
                 <span className={`mt-2.5 inline-block text-sm font-extrabold underline decoration-2 underline-offset-4 sm:mt-5 sm:text-lg ${b.look === "art" ? "" : "text-ball"}`}>{b.cta}</span>
               </span>
               {b.look !== "photo" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.img} alt="" className={b.look === "flyer" ? "h-full w-[42%] shrink-0 border-l-2 border-ink object-cover object-top" : "h-[82%] w-[46%] shrink-0 self-end object-contain object-bottom sm:mr-6"} />
+                <img src={b.img} alt="" className={b.look === "flyer" ? "shimmer h-full w-[42%] shrink-0 border-l-2 border-ink bg-cream object-cover object-top" : "h-[82%] w-[46%] shrink-0 self-end object-contain object-bottom sm:mr-6"} />
               ) : null}
             </Link>
           </li>

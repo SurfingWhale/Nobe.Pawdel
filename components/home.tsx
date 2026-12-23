@@ -23,7 +23,7 @@ export function SectionHead({ id, title, note, href }: { id: string; title: stri
   return (
     <div data-rise className="mx-auto mb-4 flex max-w-6xl items-end justify-between gap-4 px-4 sm:mb-6 sm:px-6">
       <div>
-        <h2 id={id} className="loud text-3xl sm:text-5xl"><Loud text={title} /></h2>
+        <h2 id={id} className="loud text-2xl sm:text-4xl"><Loud text={title} /></h2>
         {note ? <p className="mt-2 text-sm text-muted sm:text-lg">{note}</p> : null}
       </div>
       {href ? <Link href={href} className="grid min-h-11 shrink-0 items-end text-sm font-bold text-nobe-deep hover:underline" aria-label={`Semua ${title}`}>Semua</Link> : null}
@@ -65,7 +65,7 @@ export function NextMatch({ event, label, joined }: { event: ClubEvent | null; l
   return (
     <section className="mx-auto grid max-w-6xl gap-3 px-4 pt-4 sm:gap-4 sm:px-6 sm:pt-10 md:grid-cols-[1fr_auto] md:items-center" aria-labelledby="next-title">
       <div className="min-w-0">
-        <p data-cta className="loud text-2xl sm:text-4xl">{label}{event.time ? `, ${event.time}` : ""}</p>
+        <p data-cta className="loud text-xl sm:text-3xl">{label}{event.time ? `, ${event.time}` : ""}</p>
         <h2 id="next-title" className="sr-only">{event.title}</h2>
         <p className="mt-1 text-sm text-muted sm:text-base">
           {d.weekday}, {Number(d.day)} {d.month.charAt(0) + d.month.slice(1).toLowerCase()} di {event.location || "lokasi menyusul"}
@@ -99,8 +99,8 @@ export function StoryCard({ article }: { article: Article }) {
   return (
     <Link href={`/articles/${article.slug}`} className="press block w-60 sm:w-80">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img ? mediaUrl(img) : "/brand/nobe-mascot.png"} alt="" loading="lazy" className={`aspect-[4/3] w-full rounded-lg ${img ? "bg-cream object-cover" : "bg-nobe object-contain"}`} />
-      <h3 className="mt-3 line-clamp-3 break-words text-lg font-bold leading-snug sm:text-xl">{article.title}</h3>
+      <img src={img ? mediaUrl(img) : "/brand/nobe-mascot.png"} alt="" loading="lazy" className={`aspect-[4/3] w-full rounded-lg ${img ? "shimmer bg-cream object-cover" : "bg-nobe object-contain"}`} />
+      <h3 className="mt-3 title line-clamp-3 break-words text-lg sm:text-xl">{article.title}</h3>
       <p className="mt-1 text-sm text-muted">{formatIsoDate(article.publishedAt)}</p>
     </Link>
   );
@@ -113,12 +113,12 @@ export function Scoreboard({ article, rows, leader }: { article: Article; rows: 
       <Link href={`/articles/${article.slug}`} className="press block overflow-hidden rounded-xl border-2 border-ink bg-nobe text-paper md:grid md:grid-cols-[1fr_1.4fr]">
         <div className="relative p-5 pr-28 sm:p-8 sm:pr-40">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/piala.svg" alt="" width={260} height={280} loading="lazy" className="absolute bottom-0 right-4 h-24 w-auto translate-y-1 md:h-36 md:bottom-6 md:right-6" />
-          <h2 id="podium-title" className="loud text-3xl sm:text-5xl">Klasemen terakhir</h2>
+          <img src="/brand/piala.svg" alt="" width={260} height={280} loading="lazy" data-rise="diri" className="pop absolute -bottom-1 right-4 h-24 w-auto md:h-36 md:bottom-6 md:right-6" />
+          <h2 id="podium-title" className="loud text-2xl sm:text-4xl">Klasemen terakhir</h2>
           <p className="mt-2 text-sm font-semibold sm:text-base">{article.title.replace(/^Recap /, "")}</p>
           <p className="mt-4 hidden font-bold text-ball underline underline-offset-4 md:block">Lihat lengkapnya</p>
         </div>
-        <ol className="border-t-2 border-ink bg-paper text-ink md:border-l-2 md:border-t-0">
+        <ol data-rise="isi" className="border-t-2 border-ink bg-paper text-ink md:border-l-2 md:border-t-0">
           {rows.map((r, i) => (
             <li key={r.name + i} className={`grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-2 px-5 py-3 sm:px-8 sm:py-4 ${i ? "border-t border-ink/20" : "bg-ball"}`}>
               <span className="font-varsity text-2xl leading-none sm:text-4xl"><span className="sr-only">Juara </span>{i + 1}</span>

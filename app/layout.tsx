@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Archivo_Black, Graduate } from "next/font/google";
+import { Archivo, Climate_Crisis, Graduate } from "next/font/google";
 import LoginRacket from "@/components/LoginRacket";
 import PageLoader from "@/components/PageLoader";
+import Reveal from "@/components/Reveal";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
-const archivoBlack = Archivo_Black({
-  variable: "--font-archivo-black",
+// Huruf judul club: paling mirip tulisan NOBE di logo.
+const climate = Climate_Crisis({
+  variable: "--font-climate",
   weight: "400",
   subsets: ["latin"],
 });
@@ -43,7 +45,7 @@ export const viewport: Viewport = { themeColor: "#109b58" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Variabel font harus di <html>: @theme Tailwind baca var(--font-*) di :root.
-    <html lang="id" className={`${archivo.variable} ${archivoBlack.variable} ${graduate.variable}`}>
+    <html lang="id" className={`${archivo.variable} ${climate.variable} ${graduate.variable}`}>
       <body className="antialiased">
         <a
           href="#main"
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <LoginRacket />
         <PageLoader />
+        <Reveal />
       </body>
     </html>
   );

@@ -21,7 +21,7 @@
   --color-ball: #dff24b;
   --color-muted: #5f6b63;
 
-  --font-display: var(--font-archivo-black), "Arial Black", sans-serif;
+  --font-display: var(--font-climate), "Arial Black", sans-serif;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-varsity: var(--font-graduate), Georgia, serif;
 
@@ -93,10 +93,10 @@ body {
   margin: 0 0 1.25rem;
 }
 .prose-nobe h2 {
-  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
   font-size: 1.7rem;
   line-height: 1.15;
-  text-transform: uppercase;
   margin: 2.25rem 0 1rem;
   color: var(--color-nobe-deep);
 }
@@ -124,7 +124,7 @@ body {
 /* Foto di dalam artikel: satu foto lebar penuh, banyak foto jadi galeri. */
 .photos { margin: 0 0 1.75rem; }
 .photos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-.photos img { display: block; width: 100%; border: 1px solid rgb(20 20 20 / 0.14); border-radius: 1rem; background: var(--color-cream); }
+.photos img { display: block; width: 100%; border: 1px solid rgb(20 20 20 / 0.14); border-radius: 1rem; background-color: var(--color-cream); }
 .photos-grid img { aspect-ratio: 4 / 5; object-fit: cover; }
 .photos-box { align-content: start; padding: 0.75rem; border: 1px solid rgb(20 20 20 / 0.14); border-radius: 1.5rem; background: var(--color-paper); }
 .photos figcaption { margin-top: 0.4rem; font-size: 0.85rem; line-height: 1.4; color: var(--color-muted); }
@@ -206,12 +206,12 @@ body {
 .loop-strip { position: relative; display: flex; gap: 0.75rem; padding: 0.75rem 1rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .loop-strip::-webkit-scrollbar { display: none; }
 .loop-strip > button { flex: none; width: 13rem; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 1.25rem; background: var(--color-ink); scroll-snap-align: center; cursor: zoom-in; transform: scale(0.92); transition: transform 0.35s ease-out; }
-.loop-strip img { background: var(--color-cream); width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.35s ease-out; }
+.loop-strip img { background-color: var(--color-cream); width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.35s ease-out; }
 .loop-strip > [data-lit], .loop-strip > button:hover { transform: none; }
 .loop-strip > [data-lit] img, .loop-strip > button:hover img { filter: none; }
 @media (min-width: 48rem) { .loop-strip > button { width: 20rem; } }
 
-@media (prefers-reduced-motion: reduce) { .loop-strip > button, .loop-strip img { background: var(--color-cream); transition: none; } }
+@media (prefers-reduced-motion: reduce) { .loop-strip > button, .loop-strip img { background-color: var(--color-cream); transition: none; } }
 
 /* Banner geser: satu di tengah, tetangganya ngintip di pinggir. */
 .banner-strip { position: relative; display: flex; gap: 0.75rem; padding: 0 max(1rem, calc((100% - 46rem) / 2)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -219,8 +219,33 @@ body {
 .banner-strip > li { flex: none; width: min(100% - 1rem, 46rem); aspect-ratio: 2 / 1; scroll-snap-align: center; }
 @media (min-width: 48rem) { .banner-strip > li { aspect-ratio: 5 / 2; } }
 
-/* Judul hero: barisnya naik satu-satu. */
-.hero-title { font-size: clamp(2.5rem, 13.4vw, 5.25rem); line-height: 0.92; }
+/*
+ * Urutan masuk hero: judul baris demi baris, lapangan, kucing, bola (tiga itu
+ * diatur di dalam aksi.svg), terus tulisan dan banner.
+ */
+.hero-late { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.55s + var(--i, 0) * 0.12s) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+/* Isi halaman dalam: baris pertama muncul berurutan pas dibuka. */
+.enter > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--n, 7) * 55ms) backwards; }
+/* Wadah [data-rise="isi"]: isinya nyusul satu-satu pas ke-scroll. */
+.pre[data-rise="isi"] > * { opacity: 0; }
+.in[data-rise="isi"] > * { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--n, 7) * 80ms) backwards; }
+:is(.enter, [data-rise="isi"]) > :nth-child(1) { --n: 0; }
+:is(.enter, [data-rise="isi"]) > :nth-child(2) { --n: 1; }
+:is(.enter, [data-rise="isi"]) > :nth-child(3) { --n: 2; }
+:is(.enter, [data-rise="isi"]) > :nth-child(4) { --n: 3; }
+:is(.enter, [data-rise="isi"]) > :nth-child(5) { --n: 4; }
+:is(.enter, [data-rise="isi"]) > :nth-child(6) { --n: 5; }
+:is(.enter, [data-rise="isi"]) > :nth-child(7) { --n: 6; }
+/* Piala nongol dari bawah papan skor. */
+.pre.pop { opacity: 0; }
+.in.pop { animation: pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s backwards; }
+@keyframes pop { from { opacity: 0; transform: translateY(60%) scale(0.6); } }
+/* Kerangka halaman selagi nunggu jaringan. */
+.skel { display: block; border-radius: 0.5rem; background-color: #ece6d5; }
+.skel-page { animation: skel-page 0.15s ease-out; }
+@keyframes skel-page { from { opacity: 0; } }
+.hero-title { font-size: clamp(1.75rem, 10.3vw, 4rem); line-height: 1; }
 .hero-word { display: inline-block; animation: hero-word 0.4s ease-out calc(var(--i) * 60ms) both; }
 @keyframes hero-word { from { opacity: 0; transform: translateY(0.35em); } }
 
@@ -244,13 +269,18 @@ body {
 .nav-link[aria-current]::after { content: ""; position: absolute; inset: auto 0.625rem 0.35rem; height: 3px; border-radius: 3px; background: var(--color-nobe); }
 .login-racket { transition: transform 0.25s ease-out, opacity 0.2s; }
 .login-racket[data-dodge] { transform: translateY(6rem); opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .hero-word, .shimmer, .ball { animation: none; } .press, .login-racket { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-word, .hero-late, .enter > *, .skel-page, .shimmer, .ball { animation: none; } .press, .login-racket { transition: none; } }
 
 /* Layar kecil banget: banner ditinggiin biar tulisannya gak kepotong. */
 @media (max-width: 359px) { .banner-strip > li { height: 10.75rem; aspect-ratio: auto; } }
 
-/* Judul club: Archivo Black. Kata kunci dikasih warna, bukan stabilo. */
-.loud { font-family: var(--font-display); text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; }
+/*
+ * Dua suara. .loud = huruf logo, buat judul pendek milik club (hero, judul
+ * bagian). .title = Archivo tebal, buat judul event & cerita yang panjangnya
+ * gak ketebak, biar tetap enak dibaca.
+ */
+.loud { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: 1.02; }
+.title { font-weight: 900; letter-spacing: -0.025em; line-height: 1.08; }
 .mark { color: var(--color-nobe); }
 
 /* Safari iPhone ngasih kolom tanggal lebar bawaan sendiri, jadi suka keluar kotak. */

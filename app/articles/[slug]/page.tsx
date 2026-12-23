@@ -45,7 +45,7 @@ export default async function ArticlePage({ params }: Props) {
       <header className="border-b border-ink/15 bg-nobe text-paper">
         <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
           <Link href="/articles" className="eyebrow text-ball hover:underline">← Semua cerita</Link>
-          <h1 className="mt-4 font-display text-4xl uppercase leading-[0.95] sm:text-6xl">{a.title}</h1>
+          <h1 className="mt-4 title break-words text-4xl sm:text-6xl">{a.title}</h1>
           {a.excerpt ? <p className="mt-4 text-lg font-semibold text-paper/90">{a.excerpt}</p> : null}
           <p className="mt-4 eyebrow text-paper/70">{formatIsoDate(a.publishedAt)}</p>
         </div>
@@ -60,7 +60,7 @@ export default async function ArticlePage({ params }: Props) {
           <Markdown source={a.body} />
         </div>
         <div className="mt-12 rounded-3xl border border-ink/15 bg-nobe p-6">
-          <p className="mb-4 font-display text-2xl uppercase text-paper">Share ke tim kamu</p>
+          <p className="mb-4 loud text-xl text-paper">Share ke tim kamu</p>
           <ShareButtons url={url} text={a.title} name={a.slug} banners={{ story: shareImage("articles", a, "story"), feed: shareImage("articles", a, "feed") }} />
         </div>
       </div>

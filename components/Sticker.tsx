@@ -18,7 +18,7 @@ export default function Sticker({ className }: { className?: string }) {
   return (
     <svg viewBox="-14 -8 358 272" className={className} aria-hidden>
       <defs>
-        <g id="stiker-huruf" style={{ fontFamily: "var(--font-display)" }}>
+        <g id="stiker-huruf" style={{ fontFamily: "var(--font-sans)", fontWeight: 900 }}>
           {LETTERS.map((l) => (
             <text key={l.c} x={l.x} y={l.y} fontSize={l.s} transform={`rotate(${l.r} ${l.x + l.s / 3} ${l.y - l.s / 3})`}>{l.c}</text>
           ))}

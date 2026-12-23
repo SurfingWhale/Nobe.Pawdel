@@ -201,7 +201,7 @@ export default function LoginRacket() {
         {user && !invite ? (
           <div className="relative p-6 text-center">
             <button type="button" onClick={close} aria-label="Tutup" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-2xl font-bold">×</button>
-            <h2 id="login-title" className="mt-4 font-display text-3xl leading-none">Hai, {first ?? "kamu"}!</h2>
+            <h2 id="login-title" className="mt-4 title text-3xl">Hai, {first ?? "kamu"}!</h2>
             <p className="mt-2 text-sm text-muted">{user.email}</p>
             {next && d ? (
               <div className="mt-5 flex items-center gap-3 rounded-2xl bg-cream p-3 text-left">

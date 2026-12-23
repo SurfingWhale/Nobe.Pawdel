@@ -20,7 +20,7 @@ export default async function ArticlesPage() {
       <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         <ScrollBox label="Daftar cerita">
           {articles.length ? (
-            <ul className="space-y-3">
+            <ul className="enter space-y-3">
               {articles.map((a) => (
                 <li key={a.slug}><ArticleCard article={a} /></li>
               ))}

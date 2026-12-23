@@ -17,7 +17,7 @@ export default function ArticleCard({ article }: { article: Article }) {
             src={mediaUrl(articleImage(article))}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="shimmer h-full w-full bg-cream object-cover"
           />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import PageSkeleton from "./Skeleton";
 
 export function BallLoader({ label = "Bentar, ngambil bola…", className = "" }: { label?: string; className?: string }) {
   return (
@@ -12,13 +13,13 @@ export function BallLoader({ label = "Bentar, ngambil bola…", className = "" }
   );
 }
 
-/** Pindah halaman yang kerasa lama (di atas 0,2 detik) dikasih bola mantul. */
+/** Pindah halaman yang kerasa lama (di atas 0,2 detik) dikasih kerangka halaman tujuan + bola mantul. */
 export default function PageLoader() {
   const path = usePathname();
-  const [going, setGoing] = useState(false);
+  const [going, setGoing] = useState("");
 
   useEffect(() => {
-    setGoing(false);
+    setGoing("");
     let t = 0;
     let end = 0;
     function click(e: MouseEvent) {
@@ -28,8 +29,8 @@ export default function PageLoader() {
       if (to.origin !== window.location.origin || to.pathname === window.location.pathname) return;
       window.clearTimeout(t);
       window.clearTimeout(end);
-      t = window.setTimeout(() => setGoing(true), 200);
-      end = window.setTimeout(() => setGoing(false), 10_000);
+      t = window.setTimeout(() => setGoing(to.pathname), 200);
+      end = window.setTimeout(() => setGoing(""), 10_000);
     }
     document.addEventListener("click", click, true);
     return () => {
@@ -40,6 +41,9 @@ export default function PageLoader() {
   }, [path]);
 
   return going ? (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[70] text-center"><BallLoader /></div>
+    <>
+      {going.startsWith("/admin") ? null : <div className="skel-page fixed inset-x-0 bottom-0 top-16 z-40 overflow-hidden bg-paper" aria-hidden><PageSkeleton path={going} /></div>}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[70] text-center"><BallLoader /></div>
+    </>
   ) : null;
 }

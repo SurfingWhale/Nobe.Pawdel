@@ -18,7 +18,7 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
             src={mediaUrl(event.flyerId)}
             alt={`Flyer ${event.title}`}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="shimmer h-full w-full bg-cream object-cover"
           />
         ) : (
           <div className="grid h-full place-items-center font-display text-3xl text-paper">N</div>
@@ -31,7 +31,7 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
             <div className="text-[0.6rem] font-extrabold tracking-widest">{d.month}</div>
           </div>
           <div className="min-w-0">
-            <h3 className="line-clamp-2 break-words font-display text-base uppercase leading-tight group-hover:text-nobe sm:text-xl">
+            <h3 className="line-clamp-2 break-words title text-base group-hover:text-nobe-deep sm:text-xl">
               {event.title}
             </h3>
             <p className="mt-1 text-sm text-muted">

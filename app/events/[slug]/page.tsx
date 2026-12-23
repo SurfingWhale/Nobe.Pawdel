@@ -89,7 +89,7 @@ export default async function EventPage({ params }: Props) {
           </div>
           <div className="text-paper">
             <Link href="/events" className="eyebrow text-ball hover:underline">← Semua event</Link>
-            <h1 className="mt-3 font-display text-4xl uppercase leading-[0.95] sm:text-6xl">{ev.title}</h1>
+            <h1 className="mt-3 title break-words text-4xl sm:text-6xl">{ev.title}</h1>
             <dl className="mt-6 grid gap-3 sm:grid-cols-2">
               <Info label="Tanggal" value={d.full} />
               <Info label="Jam" value={ev.time || "—"} />
@@ -115,7 +115,7 @@ export default async function EventPage({ params }: Props) {
       {/* Yang datang dari link share bisa lanjut lihat jadwal lain. */}
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-2xl uppercase">Event lainnya <span className="text-nobe">({others.length})</span></h2>
+          <h2 className="loud text-xl sm:text-2xl">Event lainnya <span className="text-nobe">({others.length})</span></h2>
           <Link href="/events" className="rounded-full border border-ink/15 bg-ball px-5 py-2 text-sm font-extrabold uppercase block-shadow-sm">Buka katalog event →</Link>
         </div>
         {others.length ? (

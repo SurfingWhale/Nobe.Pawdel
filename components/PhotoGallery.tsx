@@ -65,7 +65,7 @@ export default function PhotoGallery({ photos, strip = false }: { photos: Photo[
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt={p.caption || "Foto kegiatan"} loading="lazy" />
+              <img src={p.src} alt={p.caption || "Foto kegiatan"} loading="lazy" className="shimmer" />
             </a>
             {p.caption ? <figcaption>{p.caption}</figcaption> : null}
           </figure>

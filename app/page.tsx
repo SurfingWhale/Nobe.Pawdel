@@ -4,7 +4,6 @@ import BannerStrip, { type Banner } from "@/components/BannerStrip";
 import ClubTee from "@/components/ClubTee";
 import { FlyerCard, NextMatch, Scoreboard, SectionHead, StoryCard } from "@/components/home";
 import PhotoGallery from "@/components/PhotoGallery";
-import Reveal from "@/components/Reveal";
 import { fetchDoc, listArticles, listEvents, listJoined, splitEvents } from "@/lib/firestoreRest";
 import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 import { DEFAULT_INTRO, parseGallery, parseHomeSettings, resolveHomePhotos, type HomeSection } from "@/lib/homeSettings";
@@ -80,24 +79,24 @@ export default async function Home() {
     gallery: photos.length >= 3 ? (
       <section id="foto" className="scroll-mt-24 overflow-hidden" aria-labelledby="foto-title">
         <SectionHead id="foto-title" title="Muka-muka NOBE" />
-        <PhotoGallery photos={photos} strip />
+        <div data-rise="isi"><PhotoGallery photos={photos} strip /></div>
       </section>
     ) : null,
     stories: articles.length ? (
       <section aria-labelledby="cerita-title">
         <SectionHead id="cerita-title" title="Habis main, cerita" href="/articles" />
-        <ul className="strip">{articles.slice(0, 8).map((a) => <li key={a.slug}><StoryCard article={a} /></li>)}</ul>
+        <ul data-rise="isi" className="strip">{articles.slice(0, 8).map((a) => <li key={a.slug}><StoryCard article={a} /></li>)}</ul>
       </section>
     ) : null,
     flyers: others.length ? (
       <section aria-labelledby="flyer-title">
         <SectionHead id="flyer-title" title="Malam lain bisa juga" href="/events" />
-        <ul className="strip">{others.map((e) => <li key={e.slug}><FlyerCard event={e} past={false} /></li>)}</ul>
+        <ul data-rise="isi" className="strip">{others.map((e) => <li key={e.slug}><FlyerCard event={e} past={false} /></li>)}</ul>
       </section>
     ) : past.length ? (
       <section aria-labelledby="flyer-title">
         <SectionHead id="flyer-title" title="Kamu kelewat ini" href="/events" />
-        <ul className="strip">{past.slice(0, 8).map((e) => <li key={e.slug}><FlyerCard event={e} past /></li>)}</ul>
+        <ul data-rise="isi" className="strip">{past.slice(0, 8).map((e) => <li key={e.slug}><FlyerCard event={e} past /></li>)}</ul>
       </section>
     ) : null,
     club: (
@@ -105,12 +104,12 @@ export default async function Home() {
         <SectionHead id="club-title" title="Bukan cuma lapangan" note="Datang karena padel, balik lagi karena orangnya." />
         {/* HP: geser ke samping. Layar lebar: tiga kolom. */}
         <div className="mx-auto max-w-6xl md:px-6">
-        <ul className="strip md:grid md:grid-cols-3 md:gap-8 md:p-0">
+        <ul data-rise="isi" className="strip md:grid md:grid-cols-3 md:gap-8 md:p-0">
           {PILLARS.map((p, i) => (
             <li key={p.title} className="w-56 md:w-auto">
               {picked.cards[i] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="arch aspect-[4/5] w-full border-2 border-ink bg-cream object-cover object-[50%_25%]" />
+                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="shimmer arch aspect-[4/5] w-full border-2 border-ink bg-cream object-cover object-[50%_25%]" />
               ) : null}
               <div className="mt-3 flex items-start gap-3">
                 <span className="font-varsity text-4xl leading-none text-nobe" aria-hidden>{i + 1}</span>
@@ -128,11 +127,11 @@ export default async function Home() {
     kit: (
       <section aria-labelledby="kit-title">
         <SectionHead id="kit-title" title="Green on court" />
-        <ul className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 sm:gap-6 sm:px-6">
+        <ul data-rise="isi" className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 sm:gap-6 sm:px-6">
           {KIT.map((k) => (
             <li key={k.name} className={`relative overflow-hidden rounded-xl border-2 border-ink px-2 pb-3 pt-4 text-center sm:p-10 ${k.bg}`}>
               {k.tee}
-              <p className="loud mt-2 text-sm sm:text-3xl">{k.name}</p>
+              <p className="loud mt-2 text-xs sm:text-2xl">{k.name}</p>
             </li>
           ))}
         </ul>
@@ -142,7 +141,6 @@ export default async function Home() {
 
   return (
     <>
-      <Reveal />
       <section className="overflow-hidden">
         <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-16 md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:gap-10">
           <h1 className="hero-title loud">
@@ -157,12 +155,12 @@ export default async function Home() {
               {/* HP yang di-set "kurangi gerakan" dapat gambar diam */}
               <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/aksi.png" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/aksi.svg" alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel" width={640} height={460} fetchPriority="high" className="-mt-9 ml-auto h-auto w-[84%] max-w-md md:mt-0 md:w-full md:max-w-none" />
+              <img src="/brand/aksi.svg" alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel" width={700} height={460} fetchPriority="high" className="-mr-6 -mt-9 ml-auto h-auto w-[92%] max-w-md md:mr-0 md:mt-0 md:w-full md:max-w-none" />
             </picture>
-            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
+            <p className="hero-late mt-3 text-sm leading-relaxed text-muted sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
           </div>
         </div>
-        <div className="mt-5 sm:mt-14"><BannerStrip banners={banners} /></div>
+        <div className="hero-late mt-5 sm:mt-14" style={{ "--i": 1 } as React.CSSProperties}><BannerStrip banners={banners} /></div>
       </section>
 
       <NextMatch event={next} label={next ? countdownLabel(next.date, next.time, today) : ""} joined={joined} />
