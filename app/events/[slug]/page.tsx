@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!ev) return { title: "Event gak ketemu" };
   const d = dateParts(ev.date);
   const description = `${d.full}${ev.time ? ` · ${ev.time}` : ""} · ${ev.location}. ${plainText(ev.description, 110)}`;
-  const image = ev.ogId ? `${SITE_URL}${mediaUrl(ev.ogId)}` : undefined;
+  // Tanpa gambar sendiri, preview link pakai logo club.
+  const image = ev.ogId ? `${SITE_URL}${mediaUrl(ev.ogId)}` : `${SITE_URL}/opengraph-image.jpg`;
   return {
     title: ev.title,
     description,
@@ -30,9 +31,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: ev.title,
       description,
       url: `${SITE_URL}/events/${ev.slug}`,
-      images: image ? [{ url: image, alt: `Flyer ${ev.title}` }] : undefined,
+      images: [{ url: image, alt: `Flyer ${ev.title}` }],
     },
-    twitter: { card: "summary_large_image", title: ev.title, description, images: image ? [image] : undefined },
+    twitter: { card: "summary_large_image", title: ev.title, description, images: [image] },
   };
 }
 

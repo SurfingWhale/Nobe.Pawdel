@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await getArticle(slug);
   if (!a) return { title: "Artikel gak ketemu" };
   const description = a.excerpt || plainText(a.body);
-  const image = a.ogId ? `${SITE_URL}${mediaUrl(a.ogId)}` : undefined;
+  // Tanpa gambar sendiri, preview link pakai logo club.
+  const image = a.ogId ? `${SITE_URL}${mediaUrl(a.ogId)}` : `${SITE_URL}/opengraph-image.jpg`;
   return {
     title: a.title,
     description,
@@ -28,9 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `${SITE_URL}/articles/${a.slug}`,
       publishedTime: a.publishedAt || undefined,
-      images: image ? [{ url: image }] : undefined,
+      images: [{ url: image }],
     },
-    twitter: { card: "summary_large_image", title: a.title, description, images: image ? [image] : undefined },
+    twitter: { card: "summary_large_image", title: a.title, description, images: [image] },
   };
 }
 
