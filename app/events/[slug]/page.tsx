@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ShareButtons from "@/components/ShareButtons";
+import CatIntro from "@/components/CatIntro";
 import Wordmark from "@/components/Wordmark";
 import { getEvent } from "@/lib/firestoreRest";
 import { dateParts, todayJakarta } from "@/lib/format";
@@ -48,6 +49,7 @@ export default async function EventPage({ params }: Props) {
 
   return (
     <article>
+      <CatIntro />
       {/* Banner: flyer diblur jadi latar, flyer aslinya tampil utuh di depan */}
       <section className="relative overflow-hidden border-b-4 border-ink bg-nobe-ink">
         {ev.flyerId ? (
