@@ -76,14 +76,18 @@ export default async function Home() {
           <div className="relative">
             <div className="absolute -right-10 -top-6 h-40 w-40 rounded-full bg-ball/90 md:h-56 md:w-56" aria-hidden />
             <div className="relative rounded-t-[50%_40%] border-4 border-ink bg-paper p-6 pt-10 block-shadow">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/nobe-cat.svg"
-                alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel"
-                width={488}
-                height={383}
-                className="h-auto w-full"
-              />
+              <picture>
+                {/* HP yang di-set "kurangi gerakan" dapat gambar diam */}
+                <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/nobe-mascot.png" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/brand/nobe-cat.svg"
+                  alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel"
+                  width={488}
+                  height={383}
+                  className="h-auto w-full"
+                />
+              </picture>
               <div className="mt-4 flex items-center justify-between border-t-4 border-ink pt-3 text-ink">
                 <span className="font-varsity text-2xl">NO. 01</span>
                 <span className="eyebrow">Club Mascot</span>
