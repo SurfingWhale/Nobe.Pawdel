@@ -1,5 +1,5 @@
-import { dateParts } from "./format";
-import { buildStandings, type StandingRow } from "./standings";
+import { dateParts, slugify } from "./format";
+import { buildStandings, putStandings, readStandings, type StandingRow } from "./standings";
 import type { ClubEvent } from "./types";
 
 /**
@@ -26,12 +26,51 @@ export type RecapInput = {
 
 const num = (v: string) => Number(v.replace(",", ".")) || 0;
 
+const ranked = (rows: StandingRow[]) =>
+  rows.filter((x) => x.name.trim()).sort((a, b) => num(b.points) - num(a.points) || num(b.won) - num(a.won));
+const top3 = (rows: StandingRow[]) => ranked(rows).map((x) => ({ name: x.name.trim(), pts: num(x.points) }));
+
+/** Kalimat juara; kosong kalau skornya belum cukup. */
+export function winnerText(rows: StandingRow[]): string {
+  const [a, b, c] = top3(rows);
+  if (!a || !b || a.pts <= 0) return "";
+  const gap = a.pts - b.pts;
+  const s = [`**${a.name}** keluar jadi juara dengan ${a.pts} poin.`];
+  if (gap === 0) s.push(`Poinnya sama persis dengan **${b.name}**.`);
+  else s.push(gap <= 3 ? `Tipis banget, cuma beda ${gap} poin dari **${b.name}** (${b.pts}).` : `**${b.name}** nyusul di posisi dua dengan ${b.pts} poin.`);
+  if (c) s.push(`Posisi tiga diisi **${c.name}** (${c.pts}).`);
+  const top = Math.max(...rows.map((x) => num(x.won)));
+  const winners = rows.filter((x) => num(x.won) === top);
+  if (top > 0 && winners.length === 1 && winners[0].name.trim() !== a.name) {
+    s.push(`Yang paling banyak menang justru **${winners[0].name.trim()}**, ${top} match.`);
+  }
+  return s.join(" ");
+}
+
+function winnerExcerpt(rows: StandingRow[]): string {
+  const [a, b, c] = top3(rows);
+  return a && b && a.pts > 0 ? `${a.name} juara, disusul ${b.name}${c ? ` dan ${c.name}` : ""}. Cek cerita dan klasemen lengkapnya.` : "";
+}
+
+/** Cerita ini recap-nya event itu? Judul event bisa kembar, jadi tanggalnya ikut dicek. */
+export function isRecapOf(a: { slug: string; body: string }, event: Pick<ClubEvent, "title" | "date">): boolean {
+  return a.slug.startsWith(slugify(`Recap ${event.title.trim()}`)) && a.body.includes(dateParts(event.date).full);
+}
+
+/** Ganti skor di cerita yang udah ada. Kalimat juara ikut diganti, asal belum ditulis ulang manual. */
+export function swapResult(a: { body: string; excerpt: string }, rows: StandingRow[]): { body: string; excerpt: string } {
+  const old = readStandings(a.body);
+  const was = winnerText(old);
+  const body = putStandings(a.body, rows);
+  return {
+    body: was ? body.replace(was, () => winnerText(rows)) : body,
+    excerpt: a.excerpt === winnerExcerpt(old) || !a.excerpt ? winnerExcerpt(rows) : a.excerpt,
+  };
+}
+
 export function composeRecap(r: RecapInput): { title: string; excerpt: string; body: string } {
   const { event } = r;
-  const rows = r.rows
-    .filter((x) => x.name.trim())
-    .sort((a, b) => num(b.points) - num(a.points) || num(b.won) - num(a.won));
-  const [a, b, c] = rows.map((x) => ({ name: x.name.trim(), pts: num(x.points), won: num(x.won) }));
+  const rows = ranked(r.rows);
   const evening = Number(event.time.slice(0, 2)) >= 18;
   const blocks: string[] = [];
 
@@ -43,19 +82,8 @@ export function composeRecap(r: RecapInput): { title: string; excerpt: string; b
     ].filter(Boolean).join(" "),
   );
 
-  if (a && b && a.pts > 0) {
-    const gap = a.pts - b.pts;
-    const s = [`**${a.name}** keluar jadi juara dengan ${a.pts} poin.`];
-    if (gap === 0) s.push(`Poinnya sama persis dengan **${b.name}**.`);
-    else s.push(gap <= 3 ? `Tipis banget, cuma beda ${gap} poin dari **${b.name}** (${b.pts}).` : `**${b.name}** nyusul di posisi dua dengan ${b.pts} poin.`);
-    if (c) s.push(`Posisi tiga diisi **${c.name}** (${c.pts}).`);
-    const top = Math.max(...rows.map((x) => num(x.won)));
-    const winners = rows.filter((x) => num(x.won) === top);
-    if (top > 0 && winners.length === 1 && winners[0].name.trim() !== a.name) {
-      s.push(`Yang paling banyak menang justru **${winners[0].name.trim()}**, ${top} match.`);
-    }
-    blocks.push(s.join(" "));
-  }
+  const winner = winnerText(rows);
+  if (winner) blocks.push(winner);
 
   if (r.moment.trim()) blocks.push("## Momen paling diinget", r.moment.trim());
   if (r.quote.trim()) {
@@ -68,9 +96,8 @@ export function composeRecap(r: RecapInput): { title: string; excerpt: string; b
 
   return {
     title: `Recap ${event.title.trim()}`.slice(0, 160),
-    excerpt: a && b && a.pts > 0
-      ? `${a.name} juara, disusul ${b.name}${c ? ` dan ${c.name}` : ""}. Cek cerita dan klasemen lengkapnya.`
-      : `Cerita dari ${event.title.trim()}${event.location ? ` di ${event.location}` : ""}.`.slice(0, 300),
+    excerpt: winnerExcerpt(rows)
+      || `Cerita dari ${event.title.trim()}${event.location ? ` di ${event.location}` : ""}.`.slice(0, 300),
     body: blocks.join("\n\n"),
   };
 }

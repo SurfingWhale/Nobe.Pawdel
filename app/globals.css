@@ -262,3 +262,7 @@ body {
 .bob { animation: bob 3.6s ease-in-out infinite alternate; }
 @keyframes bob { from { transform: translateY(-3%) rotate(-2deg); } to { transform: translateY(4%) rotate(3deg); } }
 @media (prefers-reduced-motion: reduce) { .bob { animation: none; } }
+
+/* Safari iPhone ngasih kolom tanggal lebar bawaan sendiri, jadi suka keluar kotak. */
+.date-input { appearance: none; -webkit-appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.75rem; }
+.date-input::-webkit-date-and-time-value { text-align: left; }

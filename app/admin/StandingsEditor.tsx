@@ -19,10 +19,16 @@ export default function StandingsEditor({
   initial,
   onSave,
   onClose,
+  title = "Klasemen",
+  cta = "Masukin",
+  busy = false,
 }: {
   initial: StandingRow[];
   onSave: (rows: StandingRow[]) => void;
-  onClose: () => void;
+  onClose?: () => void;
+  title?: string;
+  cta?: string;
+  busy?: boolean;
 }) {
   const [rows, setRows] = useState<StandingRow[]>(
     initial.length ? initial : Array.from({ length: 4 }, () => ({ ...EMPTY_ROW })),
@@ -32,7 +38,7 @@ export default function StandingsEditor({
 
   return (
     <div className="rounded-2xl border border-ink/15 bg-paper p-3">
-      <p className="font-extrabold uppercase">Klasemen</p>
+      <p className="font-extrabold">{title}</p>
       <p className="mb-2 text-xs text-muted">Urutannya otomatis dari poin paling tinggi.</p>
       <div className={`${gridCls} mb-1 text-[0.55rem] font-extrabold sm:text-[0.65rem] uppercase text-muted`}>
         <span>Nama / tim</span>
@@ -61,9 +67,9 @@ export default function StandingsEditor({
         ))}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Btn type="button" tone="ghost" onClick={() => setRows((rs) => [...rs, { ...EMPTY_ROW }])}>+ Baris</Btn>
-        <Btn type="button" disabled={!rows.some((r) => r.name.trim())} onClick={() => onSave(rows)}>Masukin</Btn>
-        <button type="button" className="px-2 text-sm font-bold underline" onClick={onClose}>Batal</button>
+        <Btn type="button" tone="ghost" onClick={() => setRows((rs) => [...rs, { ...EMPTY_ROW }])}>+ Pemain</Btn>
+        <Btn type="button" disabled={busy || !rows.some((r) => r.name.trim())} onClick={() => onSave(rows)}>{cta}</Btn>
+        {onClose ? <button type="button" className="px-2 text-sm font-bold underline" onClick={onClose}>Batal</button> : null}
       </div>
     </div>
   );

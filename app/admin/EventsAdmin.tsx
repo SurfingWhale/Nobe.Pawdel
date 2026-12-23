@@ -15,10 +15,11 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import ScrollBox from "@/components/ScrollBox";
 import { db } from "@/lib/firebase";
-import { dateParts, slugify, todayJakarta } from "@/lib/format";
+import { dateParts, eventState, slugify, todayJakarta } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import type { ClubEvent } from "@/lib/types";
 import { deleteMedia, randomSuffix, revalidate, uploadImage } from "./adminApi";
+import ResultPanel from "./ResultPanel";
 import { Btn, Field, inputCls, Panel } from "./ui";
 
 type Draft = Omit<ClubEvent, "createdAt" | "updatedAt"> & { createdAt?: string };
@@ -160,12 +161,13 @@ export default function EventsAdmin({ create }: { create: number }) {
     }
   }
 
+  const saved = events.find((e) => e.slug === draft.slug);
   const shareUrl = !isNew && typeof window !== "undefined" ? `${window.location.origin}/events/${draft.slug}` : "";
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <Panel title="Event" action={<Btn tone="ghost" onClick={startNew}>+ Baru</Btn>}>
-        <ScrollBox label="Daftar event admin">
+        <ScrollBox label="Daftar event admin" height="h-64 lg:h-[34rem]">
           {events.length ? (
             <ul className="space-y-2">
               {events.map((e) => {
@@ -184,7 +186,7 @@ export default function EventsAdmin({ create }: { create: number }) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-bold">{e.title}</span>
-                        <span className="block truncate text-xs text-muted">{e.status === "open" ? "Buka" : "Tutup"} · {e.location}</span>
+                        <span className="block truncate text-xs text-muted">{eventState(e.date, e.time) === "done" ? "Selesai, tap buat isi hasil" : `${e.status === "open" ? "Buka" : "Tutup"} · ${e.location}`}</span>
                       </span>
                     </button>
                   </li>
@@ -198,8 +200,9 @@ export default function EventsAdmin({ create }: { create: number }) {
       </Panel>
 
       <div ref={formRef} className="min-w-0 scroll-mt-24 space-y-6">
+        {!isNew && saved && eventState(saved.date, saved.time) !== "soon" ? <ResultPanel key={saved.slug} event={saved} /> : null}
         <Panel title={isNew ? "Event baru" : "Edit event"}>
-          <form onSubmit={save} className="grid gap-4 md:grid-cols-[14rem_1fr]">
+          <form onSubmit={save} className="grid grid-cols-1 gap-4 md:grid-cols-[14rem_1fr]">
             <div>
               <Field label="Flyer" hint="JPG/PNG, otomatis dikecilin">
                 <div className="mx-auto aspect-[4/5] max-w-48 overflow-hidden rounded-2xl border-4 border-dashed border-ink bg-paper md:max-w-none">
@@ -218,14 +221,14 @@ export default function EventsAdmin({ create }: { create: number }) {
                 />
               </Field>
             </div>
-            <div className="grid content-start gap-4 sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 content-start gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Field label="Judul">
                   <input className={inputCls} value={draft.title} onChange={(e) => set("title", e.target.value)} maxLength={140} required />
                 </Field>
               </div>
               <Field label="Tanggal">
-                <input type="date" className={inputCls} value={draft.date} onChange={(e) => set("date", e.target.value)} required />
+                <input type="date" className={`${inputCls} date-input`} value={draft.date} onChange={(e) => set("date", e.target.value)} required />
               </Field>
               <Field label="Jam">
                 <input className={inputCls} value={draft.time} onChange={(e) => set("time", e.target.value)} placeholder="19:00 – 21:00" maxLength={40} />

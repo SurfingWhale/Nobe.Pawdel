@@ -172,7 +172,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <Panel title="Cerita" action={<Btn tone="ghost" onClick={startNew}>+ Baru</Btn>}>
-        <ScrollBox label="Daftar cerita">
+        <ScrollBox label="Daftar cerita" height="h-64 lg:h-[34rem]">
           {items.length ? (
             <ul className="space-y-2">
               {items.map((a) => (

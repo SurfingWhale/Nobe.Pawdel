@@ -13,6 +13,8 @@ https://nobepawdel.vercel.app (Vercel deploy otomatis dari `main`).
   email + WA cuma kebaca admin.
 - **Foto.** Tab Foto di `/admin`: pilih foto, langsung tayang di galeri
   beranda. Gak jadi artikel. Disimpen di `settings/gallery`.
+- **Hasil main.** Tab Event, tap event yang udah jalan, isi poin, "Tayangin
+  hasil". Podium beranda dan cerita recap-nya kebikin/keganti sendiri.
 - **Cerita (artikel).** Tab Cerita: "Recap event" nyusun cerita dari data event,
   klasemen, dan jawaban singkat; "Tulis bebas" buat markdown ringan (`## judul`,
   `**tebal**`, dst.). Selalu bisa dibaca dan diedit sebelum tayang.

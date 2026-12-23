@@ -57,7 +57,7 @@ export function NextMatch({ event, label, joined }: { event: ClubEvent | null; l
   if (!event) {
     return (
       <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-        <h2 className="loud text-2xl sm:text-4xl">Jadwal berikutnya lagi diracik</h2>
+        <h2 data-cta className="loud text-2xl sm:text-4xl">Jadwal berikutnya lagi diracik</h2>
         <p className="mt-1 text-muted">Istirahatin dulu pergelangannya.</p>
       </section>
     );
