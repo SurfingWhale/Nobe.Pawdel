@@ -213,11 +213,11 @@ body {
 @media (min-width: 48rem) { .banner-strip > li { aspect-ratio: 5 / 2; } }
 
 /* Judul hero: kata nemplok satu-satu, terus digaris bawahin. */
-.hero-title { font-size: clamp(2rem, 10vw, 4.75rem); line-height: 1.02; letter-spacing: -0.02em; }
+.hero-title { font-size: clamp(2.1rem, 11.4vw, 6rem); line-height: 0.98; }
 .hero-word { display: inline-block; animation: hero-word 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i) * 90ms) both; }
-.hero-line { stroke-dasharray: 1; animation: hero-line 0.5s ease-out 0.95s both; }
+.hero-title .mark::before { transform-origin: left; animation: mark 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s both; }
+@keyframes mark { from { transform: skewX(-10deg) scaleX(0); } }
 @keyframes hero-word { from { opacity: 0; transform: translateY(0.5em) rotate(-6deg) scale(0.8); } }
-@keyframes hero-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* Muncul pas di-scroll. Class .pre dipasang dan dicopot sama Reveal. */
 .word { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.12em; margin-bottom: -0.12em; }
@@ -241,7 +241,24 @@ body {
 .nav-link[aria-current]::after { content: ""; position: absolute; inset: auto 0.625rem 0.35rem; height: 3px; border-radius: 3px; background: var(--color-nobe); }
 .login-racket { transition: transform 0.25s ease-out, opacity 0.2s; }
 .login-racket[data-dodge] { transform: translateY(6rem); opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .hero-word, .hero-line, .shimmer, .ball { animation: none; } .press, .login-racket { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-word, .hero-title .mark::before, .shimmer, .ball { animation: none; } .press, .login-racket { transition: none; } }
 
 /* Layar kecil banget: banner ditinggiin biar tulisannya gak kepotong. */
 @media (max-width: 359px) { .banner-strip > li { height: 10.75rem; aspect-ratio: auto; } }
+
+/* Judul teriak: Archivo versi lebar, tebel, miring. Kata kunci dikasih stabilo. */
+.loud { font-family: var(--font-sans); font-weight: 900; font-stretch: 125%; font-style: oblique 10deg; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1.02; }
+.mark { position: relative; z-index: 0; display: inline-block; padding: 0 0.22em; margin-left: -0.05em; color: var(--color-ink); }
+.mark::before { content: ""; position: absolute; inset: 0.02em 0; z-index: -1; background: var(--color-ball); transform: skewX(-10deg); border-radius: 0.12em; }
+
+/* Bintik halus ala poster cetak. */
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.32; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.glow-green { background: radial-gradient(90% 130% at 85% 10%, #2fd488 0%, transparent 60%), radial-gradient(80% 120% at 0% 100%, #06331d 0%, transparent 65%), var(--color-nobe-deep); }
+.glow-ball { background: radial-gradient(80% 130% at 90% 0%, #f8ffc0 0%, transparent 60%), radial-gradient(70% 110% at 0% 110%, #8fd05a 0%, transparent 65%), var(--color-ball); }
+.glow-ink { background: radial-gradient(70% 90% at 90% 0%, #109b58 0%, transparent 65%), radial-gradient(60% 80% at 0% 100%, #0b6e3f 0%, transparent 60%), var(--color-nobe-ink); }
+
+/* Tulisan raksasa garis doang di belakang section. */
+.ghost { position: absolute; left: -0.04em; top: -0.12em; font-size: clamp(7rem, 34vw, 24rem); white-space: nowrap; pointer-events: none; color: transparent; -webkit-text-stroke: 1.5px rgb(223 242 75 / 0.16); }
+.bob { animation: bob 3.6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-3%) rotate(-2deg); } to { transform: translateY(4%) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .bob { animation: none; } }

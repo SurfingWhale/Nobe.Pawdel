@@ -6,11 +6,14 @@ import { mediaUrl } from "@/lib/media";
 import type { StandingRow } from "@/lib/standings";
 import type { Article, ClubEvent } from "@/lib/types";
 
-/** Judul yang katanya naik satu-satu pas keliatan (lihat Reveal). */
-function Words({ text }: { text: string }) {
-  return text.split(" ").map((w, i) => (
-    <Fragment key={i}>{i ? " " : ""}<span className="word"><span style={{ "--i": i } as React.CSSProperties}>{w}</span></span></Fragment>
-  ));
+/** Judul gede. *kata* = distabilo. Katanya naik satu-satu pas keliatan (lihat Reveal). */
+export function Loud({ text }: { text: string }) {
+  return text.split(" ").map((w, i) => {
+    const hot = w.startsWith("*");
+    return (
+      <Fragment key={i}>{i ? " " : ""}<span className="word"><span style={{ "--i": i } as React.CSSProperties} className={hot ? "mark" : ""}>{hot ? w.slice(1, -1) : w}</span></span></Fragment>
+    );
+  });
 }
 
 /**
@@ -18,14 +21,14 @@ function Words({ text }: { text: string }) {
  * di bawahnya, tanpa kotak di dalam kotak. Warna blok cuma dipakai di podium.
  */
 
-export function SectionHead({ id, title, note, href }: { id: string; title: string; note?: string; href?: string }) {
+export function SectionHead({ id, title, note, href, dark = false }: { id: string; title: string; note?: string; href?: string; dark?: boolean }) {
   return (
     <div data-rise className="mx-auto mb-4 flex max-w-6xl items-end justify-between gap-4 px-4 sm:mb-6 sm:px-6">
       <div>
-        <h2 id={id} className="font-display text-2xl leading-tight sm:text-4xl"><Words text={title} /></h2>
-        {note ? <p className="mt-1 text-sm text-muted sm:text-base">{note}</p> : null}
+        <h2 id={id} className="loud text-[1.7rem] sm:text-5xl"><Loud text={title} /></h2>
+        {note ? <p className={`mt-2 text-sm sm:text-lg ${dark ? "text-paper/80" : "text-muted"}`}>{note}</p> : null}
       </div>
-      {href ? <Link href={href} className="grid min-h-11 shrink-0 items-end text-sm font-bold text-nobe-deep hover:underline" aria-label={`Semua ${title}`}>Semua</Link> : null}
+      {href ? <Link href={href} className={`grid min-h-11 shrink-0 items-end text-sm font-bold hover:underline ${dark ? "text-ball" : "text-nobe-deep"}`} aria-label={`Semua ${title.replaceAll("*", "")}`}>Semua</Link> : null}
     </div>
   );
 }
@@ -54,7 +57,7 @@ export function NextMatch({ event, label, joined }: { event: ClubEvent | null; l
   if (!event) {
     return (
       <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
-        <h2 className="font-display text-xl sm:text-3xl">Jadwal berikutnya lagi diracik</h2>
+        <h2 className="loud text-2xl sm:text-4xl">Jadwal berikutnya lagi diracik</h2>
         <p className="mt-1 text-muted">Istirahatin dulu pergelangannya.</p>
       </section>
     );
@@ -64,7 +67,7 @@ export function NextMatch({ event, label, joined }: { event: ClubEvent | null; l
   return (
     <section className="mx-auto grid max-w-6xl gap-3 px-4 pt-4 sm:gap-4 sm:px-6 sm:pt-10 md:grid-cols-[1fr_auto] md:items-center" aria-labelledby="next-title">
       <div className="min-w-0">
-        <p className="font-display text-xl leading-tight sm:text-3xl">{label}{event.time ? `, ${event.time}` : ""}</p>
+        <p data-cta className="loud text-2xl sm:text-4xl">{label}{event.time ? `, ${event.time}` : ""}</p>
         <h2 id="next-title" className="sr-only">{event.title}</h2>
         <p className="mt-1 text-sm text-muted sm:text-base">
           {d.weekday}, {Number(d.day)} {d.month.charAt(0) + d.month.slice(1).toLowerCase()} di {event.location || "lokasi menyusul"}
@@ -92,16 +95,46 @@ export function FlyerCard({ event, past }: { event: ClubEvent; past: boolean }) 
   );
 }
 
+/** Gambarnya penuh sekartu, judul nempel di bawah. Tanpa foto: pakai bola 3D. */
 export function StoryCard({ article }: { article: Article }) {
+  const img = articleImage(article);
   return (
-    <Link href={`/articles/${article.slug}`} className="press block w-72 sm:w-96">
-      {articleImage(article) ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={mediaUrl(articleImage(article))} alt="" loading="lazy" className={`${cover} aspect-[3/2]`} />
-      ) : <span className={`${cover} aspect-[3/2] bg-nobe`} />}
-      <h3 className="mt-3 line-clamp-2 text-lg font-bold leading-snug">{article.title}</h3>
-      <p className="mt-1 line-clamp-2 text-sm text-muted">{article.excerpt || formatIsoDate(article.publishedAt)}</p>
+    <Link href={`/articles/${article.slug}`} className="press relative flex aspect-[4/5] w-60 items-end overflow-hidden rounded-3xl glow-green text-paper sm:w-80">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img ? mediaUrl(img) : "/brand/3d/bola.webp"} alt="" loading="lazy" className={img ? "absolute inset-0 h-full w-full object-cover" : "absolute inset-x-6 top-4"} />
+      <span className="absolute inset-0 bg-linear-to-t from-nobe-ink via-nobe-ink/55 via-35% to-transparent to-70%" />
+      <span className="relative block p-4 sm:p-6">
+        <span className="text-xs font-semibold text-ball sm:text-sm">{formatIsoDate(article.publishedAt)}</span>
+        <h3 className="loud mt-1 line-clamp-4 break-words text-lg sm:text-2xl">{article.title}</h3>
+      </span>
     </Link>
+  );
+}
+
+/** Empat pintu cepat di bawah info event. */
+export function QuickMenu({ recap }: { recap: string }) {
+  const items = [
+    { href: "/events", img: "jadwal", label: "Jadwal", bg: "glow-ball" },
+    { href: "/articles", img: "obrolan", label: "Cerita", bg: "bg-cream" },
+    { href: "/#foto", img: "kamera", label: "Galeri", bg: "glow-ink" },
+    { href: recap ? `/articles/${recap}` : "/#club", img: recap ? "piala" : "raket", label: recap ? "Klasemen" : "Club", bg: "glow-green" },
+  ];
+  return (
+    <nav aria-label="Menu cepat" className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
+      <ul className="grid grid-cols-4 gap-3 sm:gap-6">
+        {items.map((m) => (
+          <li key={m.label}>
+            <Link href={m.href} className="press block text-center text-sm font-bold sm:text-lg">
+              <span className={`relative mb-2 block aspect-square rounded-2xl sm:aspect-[2/1] sm:rounded-3xl ${m.bg}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/brand/3d/${m.img}.webp`} alt="" className="absolute inset-0 m-auto h-[108%] w-full object-contain drop-shadow-lg" />
+              </span>
+              {m.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -115,12 +148,14 @@ const STEPS = [
 export function Podium({ article, rows }: { article: Article; rows: StandingRow[] }) {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 sm:px-6" aria-labelledby="podium-title">
-      <Link href={`/articles/${article.slug}`} className="grid gap-6 overflow-hidden rounded-3xl bg-nobe px-5 pt-6 text-paper sm:px-10 sm:pt-12 md:grid-cols-[1fr_1.3fr] md:items-end">
-        <div className="md:pb-12">
-          <h2 id="podium-title" className="font-display text-2xl leading-tight sm:text-4xl">Yang lagi di atas</h2>
-          <p className="mt-1 text-sm text-paper/85 sm:text-base">{article.title}. <span className="font-bold underline underline-offset-4">Lihat klasemen</span></p>
+      <Link href={`/articles/${article.slug}`} className="press grain relative grid gap-6 overflow-hidden rounded-3xl glow-green px-5 pt-6 text-paper sm:px-10 sm:pt-12 md:grid-cols-[1fr_1.3fr] md:items-end">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/3d/piala.webp" alt="" loading="lazy" className="bob absolute -right-5 -top-5 w-36 md:-left-6 md:bottom-auto md:right-auto md:top-0 md:w-56" />
+        <div className="relative pr-28 md:pb-12 md:pr-0 md:pt-52">
+          <h2 id="podium-title" data-rise className="loud text-[1.7rem] sm:text-5xl"><Loud text="Yang lagi *diincer*" /></h2>
+          <p className="mt-2 text-sm text-paper/90 sm:text-base">{rows[0].name} masih di puncak. Ada yang mau gantiin? <span className="font-bold underline underline-offset-4">Lihat klasemen</span></p>
         </div>
-        <ol data-rise className="grid grid-cols-3 items-end gap-2 sm:gap-3">
+        <ol data-rise className="relative grid grid-cols-3 items-end gap-2 sm:gap-3">
           {STEPS.map(({ rank, h, cls }) => (
             <li key={rank} className="min-w-0 text-center">
               <p className="truncate font-bold sm:text-xl">{rows[rank].name}</p>

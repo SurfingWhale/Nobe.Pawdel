@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import BannerStrip, { type Banner } from "@/components/BannerStrip";
 import ClubTee from "@/components/ClubTee";
-import { FlyerCard, NextMatch, Podium, SectionHead, StoryCard } from "@/components/home";
+import { FlyerCard, NextMatch, Podium, QuickMenu, SectionHead, StoryCard } from "@/components/home";
 import PhotoGallery from "@/components/PhotoGallery";
 import Reveal from "@/components/Reveal";
 import { fetchDoc, listArticles, listEvents, listJoined, splitEvents } from "@/lib/firestoreRest";
@@ -15,15 +15,15 @@ import { readStandings } from "@/lib/standings";
 export const revalidate = 60;
 
 const PILLARS = [
-  { title: "Main bareng", body: "Datang sendiri? Nanti pulang udah punya partner main." },
-  { title: "Naik level", body: "Salah pukul hari ini, rally lebih panjang minggu depan." },
-  { title: "Nongkrong club", body: "Raket udah masuk tas. Obrolannya belum selesai." },
+  { title: "Datang sendiri, pulang ada partner", body: "Main bareng" },
+  { title: "Kena kaca? Lanjut, masih hidup", body: "Naik level" },
+  { title: "Raket masuk tas, obrolan belum", body: "Nongkrong club" },
 ];
 
 const KIT = [
   { name: "Home", bg: "bg-cream", tee: <ClubTee label="Kaos club hijau" /> },
-  { name: "Away", bg: "bg-nobe", tee: <ClubTee label="Kaos club putih nomor 98" body="#fbfaf5" ink="#109b58" number="98" /> },
-  { name: "Night", bg: "bg-ball", tee: <ClubTee label="Kaos club hitam" body="#141414" ink="#dff24b" trim="#141414" /> },
+  { name: "Away", bg: "glow-green text-paper", tee: <ClubTee label="Kaos club putih nomor 98" body="#fbfaf5" ink="#109b58" number="98" /> },
+  { name: "Night", bg: "glow-ball", tee: <ClubTee label="Kaos club hitam" body="#141414" ink="#dff24b" trim="#141414" /> },
 ];
 
 export default async function Home() {
@@ -49,7 +49,6 @@ export default async function Home() {
 
   // Banner atas dirakit otomatis: jadwal, cerita terbaru, galeri, ajakan main.
   const story = articles[0];
-  const storyTop = story ? readStandings(story.body)[0]?.name : "";
   const banners: Banner[] = [
     ...upcoming.slice(0, 4).filter((e) => e.flyerId).map((e): Banner => ({
       href: `/events/${e.slug}`,
@@ -58,17 +57,29 @@ export default async function Home() {
       meta: [dateParts(e.date).weekday, e.time, e.location].filter(Boolean).join(", "),
       img: mediaUrl(e.ogId || e.flyerId),
       look: "flyer",
+      cta: e.status === "open" ? "Ikut main" : "Lihat detail",
     })),
-    ...(story && articleImage(story) ? [{
+    ...(recap && podium.length === 3 ? [{
+      href: `/articles/${recap.slug}`,
+      chip: "Klasemen terakhir",
+      title: `Kejar ${podium[0].name}`,
+      meta: `${podium[0].points} poin. Berani?`,
+      img: "/brand/3d/piala.webp",
+      look: "3d",
+      bg: "glow-ink",
+      cta: "Lihat klasemen",
+    } satisfies Banner] : []),
+    ...(story && story !== recap && articleImage(story) ? [{
       href: `/articles/${story.slug}`,
-      chip: "Cerita baru",
+      chip: "Baru tayang",
       title: story.title,
-      meta: storyTop ? `Juaranya ${storyTop}. Baca ceritanya` : "Baca ceritanya",
+      meta: "",
+      cta: "Baca",
       img: mediaUrl(story.ogId || articleImage(story)),
       look: "flyer",
     } satisfies Banner] : []),
-    ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada muka kamu gak?", img: photos[0].src, look: "photo" } satisfies Banner] : []),
-    { href: "/events", chip: "Pemula welcome", title: "Baru pegang raket? Gas aja", meta: "Datang sendiri juga gak apa-apa", img: "/brand/nobe-cat.svg", look: "cat" },
+    ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada muka kamu gak?", cta: "Cek galeri", img: photos[0].src, look: "photo" } satisfies Banner] : []),
+    { href: "/events", chip: "Pemula welcome", title: "Baru pegang raket?", meta: "Sama, kita juga pernah.", cta: "Cari jadwal", img: "/brand/3d/raket.webp", look: "3d", bg: "glow-ball" },
   ];
 
   // Urutan tampilnya ngikut pengaturan tab Beranda di panel admin.
@@ -76,41 +87,45 @@ export default async function Home() {
     podium: recap && podium.length === 3 ? <Podium article={recap} rows={podium} /> : null,
     gallery: photos.length >= 3 ? (
       <section id="foto" className="scroll-mt-24 overflow-hidden" aria-labelledby="foto-title">
-        <SectionHead id="foto-title" title="Muka-muka NOBE" note="Kenalan dulu. Siapa tahu minggu depan udah satu tim." />
+        <SectionHead id="foto-title" title="Muka-muka *NOBE*" note="Kenalan dulu. Siapa tahu minggu depan udah satu tim." />
         <PhotoGallery photos={photos} strip />
       </section>
     ) : null,
     stories: articles.length ? (
-      <section aria-labelledby="cerita-title">
-        <SectionHead id="cerita-title" title="Cerita habis main" note="Pertandingan selesai. Ceritanya belum." href="/articles" />
-        <ul className="strip">{articles.slice(0, 8).map((a) => <li key={a.slug}><StoryCard article={a} /></li>)}</ul>
+      <section aria-labelledby="cerita-title" className="grain relative isolate overflow-hidden glow-ink py-12 text-paper sm:py-20">
+        <span className="ghost loud -z-10" aria-hidden>Cerita</span>
+        <SectionHead dark id="cerita-title" title="Habis main, *cerita*" note="Pertandingan selesai. Ceritanya belum." href="/articles" />
+        <ul className="strip relative z-10">{articles.slice(0, 8).map((a) => <li key={a.slug}><StoryCard article={a} /></li>)}</ul>
       </section>
     ) : null,
     flyers: others.length ? (
       <section aria-labelledby="flyer-title">
-        <SectionHead id="flyer-title" title="Masih ada jadwal lagi" note="Malam itu gak bisa? Coba yang ini." href="/events" />
+        <SectionHead id="flyer-title" title="Malam lain *bisa* juga" note="Yang itu gak bisa? Nih, cadangannya." href="/events" />
         <ul className="strip">{others.map((e) => <li key={e.slug}><FlyerCard event={e} past={false} /></li>)}</ul>
       </section>
     ) : past.length ? (
       <section aria-labelledby="flyer-title">
-        <SectionHead id="flyer-title" title="Yang udah lewat" note="Udah kelar, buat diintip aja." href="/events" />
+        <SectionHead id="flyer-title" title="Kamu *kelewat* ini" note="Nyesel dikit gak apa-apa. Minggu depan ada lagi." href="/events" />
         <ul className="strip">{past.slice(0, 8).map((e) => <li key={e.slug}><FlyerCard event={e} past /></li>)}</ul>
       </section>
     ) : null,
     club: (
       <section id="club" className="scroll-mt-24" aria-labelledby="club-title">
-        <SectionHead id="club-title" title="Bukan cuma lapangan" note="Datang karena padel, balik lagi karena orangnya." />
+        <SectionHead id="club-title" title="Bukan cuma *lapangan*" note="Datang karena padel, balik lagi karena orangnya." />
         {/* HP: geser ke samping. Layar lebar: tiga kolom. */}
         <div className="mx-auto max-w-6xl md:px-6">
         <ul className="strip md:grid md:grid-cols-3 md:gap-8 md:p-0">
           {PILLARS.map((p, i) => (
-            <li key={p.title} className="w-64 md:w-auto">
+            <li key={p.title} className="grain relative flex aspect-[4/5] w-64 items-end overflow-hidden rounded-3xl glow-green text-paper md:w-auto">
               {picked.cards[i] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="shimmer aspect-[4/3] w-full rounded-2xl bg-cream object-cover object-[50%_25%]" />
+                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_25%]" />
               ) : null}
-              <h3 className="mt-3 text-lg font-bold">{p.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{p.body}</p>
+              <span className="absolute inset-0 bg-linear-to-t from-nobe-ink via-nobe-ink/60 via-40% to-transparent to-80%" />
+              <div className="relative z-10 p-5">
+                <p className="text-sm font-bold text-ball">{p.body}</p>
+                <h3 className="loud mt-1 text-xl lg:text-3xl">{p.title}</h3>
+              </div>
             </li>
           ))}
         </ul>
@@ -119,12 +134,12 @@ export default async function Home() {
     ),
     kit: (
       <section aria-labelledby="kit-title">
-        <SectionHead id="kit-title" title="Club kit" note="Green on court. NOBE off court." />
+        <SectionHead id="kit-title" title="Green on *court*" note="NOBE off court." />
         <ul className="mx-auto grid max-w-6xl grid-cols-3 gap-3 px-4 sm:gap-6 sm:px-6">
           {KIT.map((k) => (
-            <li key={k.name} className="text-center">
-              <div className={`rounded-2xl p-3 sm:p-10 ${k.bg}`}>{k.tee}</div>
-              <p className="mt-2 text-sm font-semibold">{k.name}</p>
+            <li key={k.name} className={`relative overflow-hidden rounded-3xl px-2 pb-3 pt-4 text-center sm:p-10 ${k.bg}`}>
+              {k.tee}
+              <p className="loud mt-2 text-sm sm:text-3xl">{k.name}</p>
             </li>
           ))}
         </ul>
@@ -135,25 +150,27 @@ export default async function Home() {
   return (
     <>
       <Reveal />
-      <section className="overflow-hidden bg-nobe pb-3 text-paper sm:pb-6">
-        <div className="mx-auto max-w-6xl px-4 pb-4 pt-5 sm:px-6 sm:pb-10 sm:pt-12 lg:flex lg:items-end lg:justify-between lg:gap-10">
-          <h1 className="hero-title font-display">
-            {["Gak", "harus", "jago"].map((w, i) => <Fragment key={w}><span className="hero-word" style={{ "--i": i } as React.CSSProperties}>{w}</span> </Fragment>)}
+      <section className="grain relative overflow-hidden glow-green pb-3 text-paper sm:pb-6">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-5 pt-6 sm:px-6 sm:pb-12 sm:pt-14">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/3d/raket1.webp" alt="" fetchPriority="high" className="bob absolute -right-7 top-[4.75rem] w-44 max-[359px]:w-32 sm:right-0 sm:top-4 sm:w-80 lg:w-[27rem]" />
+          <h1 className="hero-title loud relative">
+            <span className="hero-word" style={{ "--i": 0 } as React.CSSProperties}>Gak</span>{" "}
+            <span className="hero-word" style={{ "--i": 1 } as React.CSSProperties}>harus</span>{" "}
             <br />
-            <span className="hero-word" style={{ "--i": 4 } as React.CSSProperties}>buat</span>{" "}
-            <span className="hero-word relative text-ball" style={{ "--i": 5 } as React.CSSProperties}>
-              mulai.
-              <svg viewBox="0 0 200 14" preserveAspectRatio="none" className="absolute -bottom-[0.14em] left-0 h-[0.16em] w-full" aria-hidden>
-                <path className="hero-line" pathLength={1} d="M3 9C45 3 80 12 118 6S176 5 197 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-              </svg>
-            </span>
+            <span className="hero-word" style={{ "--i": 2 } as React.CSSProperties}>jago</span>{" "}
+            <br />
+            <span className="hero-word" style={{ "--i": 3 } as React.CSSProperties}>buat</span>{" "}
+            <br />
+            <span className="hero-word" style={{ "--i": 4 } as React.CSSProperties}><span className="mark">mulai</span></span>
           </h1>
-          <p className="mt-4 max-w-sm leading-relaxed text-paper/95 sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
+          <p className="relative mt-4 max-w-[15rem] text-sm leading-relaxed text-paper/95 sm:mt-6 sm:max-w-sm sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
         </div>
-        <BannerStrip banners={banners} />
+        <div className="relative z-10"><BannerStrip banners={banners} /></div>
       </section>
 
       <NextMatch event={next} label={next ? countdownLabel(next.date, next.time, today) : ""} joined={joined} />
+      <QuickMenu recap={recap?.slug ?? ""} />
 
       <div className="grid grid-cols-1 gap-14 py-14 sm:gap-24 sm:py-24">
         {home.order.map((k) => (show(k) ? <Fragment key={k}>{section[k]}</Fragment> : null))}
