@@ -1,20 +1,35 @@
 "use client";
 
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { collection, getDocsFromServer, limit, query } from "firebase/firestore";
+import { collection, doc, getDocFromServer, getDocsFromServer, limit, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { auth, authErrorMessage, db, firebaseEnabled, loginWithGoogle, logout } from "@/lib/firebase";
 import ArticlesAdmin from "./ArticlesAdmin";
 import EventsAdmin from "./EventsAdmin";
 import InstallHint from "./InstallHint";
+import TeamAdmin from "./TeamAdmin";
 import { Btn } from "./ui";
+
+type Tab = "events" | "articles" | "team";
+type Role = "owner" | "admin" | "editor";
+const TAB_LABEL: Record<Tab, string> = { events: "Event & flyer", articles: "Artikel", team: "Tim" };
+const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", editor: "Penulis" };
+
+/** Dipanggil setelah adminCheck lolos, jadi minimal dia penulis. */
+async function findRole(u: User): Promise<Role> {
+  const isOwner = await getDocsFromServer(query(collection(db!, "ownerCheck"), limit(1))).then(() => true, () => false);
+  if (isOwner) return "owner";
+  const mine = await getDocFromServer(doc(db!, "admins", u.email ?? "-")).catch(() => null);
+  return mine?.data()?.role === "editor" ? "editor" : "admin";
+}
 
 type Gate = "loading" | "out" | "checking" | "denied" | "error" | "admin";
 
 export default function AdminApp() {
   const [user, setUser] = useState<User | null>(null);
   const [gate, setGate] = useState<Gate>(firebaseEnabled ? "loading" : "out");
-  const [tab, setTab] = useState<"events" | "articles">("events");
+  const [tab, setTab] = useState<Tab>("events");
+  const [role, setRole] = useState<Role>("editor");
   const [err, setErr] = useState<string | null>(null);
   // Naik tiap "bikin baru" dipencet; form-nya ngosongin diri dan scroll ke atas.
   const [create, setCreate] = useState(0);
@@ -41,6 +56,9 @@ export default function AdminApp() {
       try {
         // Koleksi adminCheck kosong; rules cuma ngizinin admin bacanya.
         await getDocsFromServer(query(collection(db!, "adminCheck"), limit(1)));
+        const r = await findRole(u);
+        setRole(r);
+        if (r === "editor") setTab("articles");
         setGate("admin");
       } catch (e) {
         const code = (e as { code?: string })?.code ?? "";
@@ -108,22 +126,22 @@ export default function AdminApp() {
   if (gate === "denied") {
     return (
       <Shell>
-        <h1 className="font-display text-4xl uppercase">Bukan akun admin</h1>
+        <h1 className="font-display text-4xl uppercase">Belum punya akses</h1>
         <p className="mt-3 text-muted">
-          {user?.email} belum terdaftar sebagai admin. Tulis email ini di{" "}
-          <code className="rounded bg-cream px-1">adminEmails()</code> di Firebase console → Firestore → Rules, terus
-          Publish.
+          {user?.email} belum punya akses. Minta owner club buat nambahin email ini di menu Tim.
         </p>
         <Btn tone="ghost" className="mt-6" onClick={logout}>Ganti akun</Btn>
       </Shell>
     );
   }
 
+  const tabs: Tab[] = role === "owner" ? ["events", "articles", "team"] : role === "admin" ? ["events", "articles"] : ["articles"];
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow text-nobe">Panel club</p>
+          <p className="eyebrow text-nobe">{ROLE_LABEL[role]}</p>
           <h1 className="font-display text-4xl uppercase leading-none">Admin</h1>
         </div>
         <div className="flex items-center gap-3">
@@ -133,15 +151,15 @@ export default function AdminApp() {
       </div>
       <InstallHint />
       <div className="mb-6 grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => startCreate("events")} className="rounded-2xl border-4 border-ink bg-ball p-4 text-left font-display text-lg uppercase leading-tight block-shadow-sm">
+        {role !== "editor" ? <button type="button" onClick={() => startCreate("events")} className="rounded-2xl border-4 border-ink bg-ball p-4 text-left font-display text-lg uppercase leading-tight block-shadow-sm">
           + Bikin event
-        </button>
+        </button> : null}
         <button type="button" onClick={() => startCreate("articles")} className="rounded-2xl border-4 border-ink bg-nobe p-4 text-left font-display text-lg uppercase leading-tight text-paper block-shadow-sm">
           + Artikel & foto
         </button>
       </div>
       <div role="tablist" className="mb-6 inline-flex rounded-full border-4 border-ink bg-paper p-1">
-        {(["events", "articles"] as const).map((t) => (
+        {tabs.map((t) => (
           <button
             key={t}
             role="tab"
@@ -150,13 +168,19 @@ export default function AdminApp() {
               setTab(t);
               setCreate(0);
             }}
-            className={`rounded-full px-5 py-2 text-sm font-extrabold uppercase tracking-wide ${tab === t ? "bg-nobe text-paper" : ""}`}
+            className={`rounded-full px-4 py-2 text-sm font-extrabold uppercase sm:px-5 ${tab === t ? "bg-nobe text-paper" : ""}`}
           >
-            {t === "events" ? "Event & flyer" : "Artikel"}
+            {TAB_LABEL[t]}
           </button>
         ))}
       </div>
-      {tab === "events" ? <EventsAdmin create={create} /> : <ArticlesAdmin create={create} />}
+      {tab === "team" && role === "owner" ? (
+        <TeamAdmin owner={user?.email ?? ""} />
+      ) : tab === "events" && role !== "editor" ? (
+        <EventsAdmin create={create} />
+      ) : (
+        <ArticlesAdmin create={create} />
+      )}
     </div>
   );
 }

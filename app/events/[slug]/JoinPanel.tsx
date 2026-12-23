@@ -25,6 +25,9 @@ import type { Participant } from "@/lib/types";
 /**
  * Daftar peserta pakai akun Google.
  *
+ * Nama dan foto diambil dari akun Google, gak bisa diketik sendiri. Aturan
+ * yang sama dijaga firestore.rules, jadi gak bisa diakalin dari luar situs.
+ *
  * Dua dokumen ditulis sekaligus (batch):
  *  - participants/{uid}: nama + foto, kebaca publik buat daftar di halaman
  *  - contacts/{uid}: email + nomor WA, cuma admin yang bisa baca
@@ -45,7 +48,6 @@ export default function JoinPanel({
   const [authReady, setAuthReady] = useState(!firebaseEnabled);
   const [people, setPeople] = useState<Participant[]>([]);
   const [loaded, setLoaded] = useState(!firebaseEnabled);
-  const [name, setName] = useState("");
   const [wa, setWa] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -55,7 +57,6 @@ export default function JoinPanel({
     return onAuthStateChanged(auth, (u) => {
       setUser(u);
       setAuthReady(true);
-      if (u?.displayName) setName((n) => n || u.displayName!.slice(0, 80));
     });
   }, []);
 
@@ -64,9 +65,11 @@ export default function JoinPanel({
     const q = query(collection(db, "events", slug, "participants"), orderBy("joinedAt", "asc"));
     return onSnapshot(
       q,
+      { includeMetadataChanges: true },
       (snap) => {
         setPeople(
-          snap.docs.map((d) => {
+          // Yang belum kesimpan di server jangan dibilang "terdaftar" dulu.
+          snap.docs.filter((d) => !d.metadata.hasPendingWrites).map((d) => {
             const v = d.data();
             return {
               uid: d.id,
@@ -100,23 +103,25 @@ export default function JoinPanel({
   async function join(e: React.FormEvent) {
     e.preventDefault();
     if (!db || !user) return;
-    const cleanName = name.trim().slice(0, 80);
     const cleanWa = wa.replace(/[^\d+]/g, "").slice(0, 20);
-    if (!cleanName) {
-      setMsg("Isi nama dulu ya.");
-      return;
-    }
     setBusy(true);
     setMsg(null);
     try {
+      // Pakai isi token (bukan user.displayName) karena itu yang dicocokin rules.
+      const { claims } = await user.getIdTokenResult(true);
+      const name = typeof claims.name === "string" ? claims.name : "";
+      if (!name) {
+        setMsg("Akun Google kamu belum ada namanya. Isi dulu di akun Google, terus login lagi.");
+        return;
+      }
       const batch = writeBatch(db);
       batch.set(doc(db, "events", slug, "participants", user.uid), {
-        name: cleanName,
-        photoURL: (user.photoURL ?? "").slice(0, 600),
+        name,
+        photoURL: typeof claims.picture === "string" ? claims.picture : "",
         joinedAt: serverTimestamp(),
       });
       batch.set(doc(db, "events", slug, "contacts", user.uid), {
-        name: cleanName,
+        name,
         email: user.email ?? "",
         wa: cleanWa,
         joinedAt: serverTimestamp(),
@@ -151,7 +156,7 @@ export default function JoinPanel({
   }
 
   return (
-    <aside className="rounded-3xl border-4 border-ink bg-cream p-5 block-shadow sm:p-6" aria-labelledby="join-title">
+    <aside id="ikut" className="scroll-mt-24 rounded-3xl border-4 border-ink bg-cream p-5 block-shadow sm:p-6" aria-labelledby="join-title">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow text-nobe">Pendaftaran</p>
@@ -192,16 +197,17 @@ export default function JoinPanel({
           </button>
         ) : (
           <form onSubmit={join} className="space-y-3">
-            <label className="block">
-              <span className="text-sm font-bold">Nama yang ditampilin</span>
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={80}
-                required
-                className="mt-1 w-full rounded-xl border-2 border-ink bg-paper px-3 py-2 font-semibold"
-              />
-            </label>
+            <div className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-paper p-3">
+              {user.photoURL ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-full border-2 border-ink object-cover" />
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-extrabold">{user.displayName}</p>
+                <p className="truncate text-xs text-muted">{user.email}</p>
+              </div>
+              <GoogleIcon />
+            </div>
             <label className="block">
               <span className="text-sm font-bold">No. WhatsApp <span className="font-normal text-muted">(opsional, cuma admin yang lihat)</span></span>
               <input
@@ -221,7 +227,7 @@ export default function JoinPanel({
               {busy ? "Mendaftar…" : "Gabung event ini"}
             </button>
             <p className="text-xs text-muted">
-              Login sebagai {user.email}.{" "}
+              Nama dan foto ngikutin akun Google kamu, gak bisa diubah di sini.{" "}
               <button type="button" onClick={logout} className="underline">Ganti akun</button>
             </p>
           </form>

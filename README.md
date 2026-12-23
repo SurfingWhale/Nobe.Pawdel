@@ -38,9 +38,9 @@ langsung tiap simpan.
    Database ID biarin `(default)`.
 4. **Rules + admin** → Firestore → Rules → tempel isi `firestore.rules`,
    ganti `GANTI_EMAIL_ADMIN` jadi email Google admin (huruf kecil) → Publish.
-   Lebih dari satu: `['a@gmail.com', 'b@gmail.com']`. Emailnya cukup di
-   console, jangan di-commit. Alternatif: bikin koleksi `admins` dengan
-   Document ID = email admin.
+   Itu akun **owner**. Emailnya cukup di console, jangan di-commit.
+   Anggota tim lain gak usah lewat console: owner tinggal buka
+   `/admin` → **Tim**, terus kasih role Admin atau Penulis.
 5. **Vercel** → Settings → Environment Variables → isi config Firebase →
    Redeploy. Dua gaya nama sama-sama jalan: `NEXT_PUBLIC_FIREBASE_API_KEY`
    dst. (lihat `.env.local.example`), atau persis nama kunci firebaseConfig

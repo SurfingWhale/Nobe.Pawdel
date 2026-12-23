@@ -9,34 +9,68 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Admin bisa dipasang lewat salah satu dari dua cara:
-    //  1. Tulis emailnya di adminEmails() PAS nempel rules ini di console
-    //     (paling gampang dari HP). Jangan di-commit: repo ini publik.
-    //     Tiap nempel ulang rules, isi lagi emailnya.
-    //  2. Bikin dokumen di koleksi `admins` (ID dokumen = email persis).
-    // Dua-duanya cuma bisa diubah lewat console, bukan dari situs.
+    // Tiga tingkat akses:
+    //  - owner  : email di adminEmails(). Bisa semuanya, termasuk ngatur tim.
+    //             Tulis emailnya PAS nempel rules ini di console. Jangan
+    //             di-commit: repo ini publik. Tiap nempel ulang, isi lagi.
+    //  - admin  : dokumen admins/{email}, role 'admin'. Event, peserta, artikel.
+    //  - editor : dokumen admins/{email}, role 'editor'. Artikel & foto aja.
+    // Cuma owner yang bisa nulis ke `admins` (menu Tim di /admin), jadi admin
+    // yang diangkat gak bisa ngangkat orang lain atau naikin role sendiri.
     function adminEmails() {
       return ['GANTI_EMAIL_ADMIN'];
     }
 
-    function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && (request.auth.token.email in adminEmails()
-          || exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    function hasEmail() {
+      return request.auth != null && request.auth.token.email_verified == true;
     }
 
-    // Koleksi ini selalu kosong. Situs nyoba baca ke sini buat nanya
-    // "akun ini admin bukan?": boleh baca = admin, ditolak = bukan.
+    function isOwner() {
+      return hasEmail() && request.auth.token.email in adminEmails();
+    }
+
+    function hasRole(roles) {
+      return hasEmail()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.get('role', 'admin') in roles;
+    }
+
+    function isAdmin() {
+      return isOwner() || hasRole(['admin']);
+    }
+
+    function isEditor() {
+      return isOwner() || hasRole(['admin', 'editor']);
+    }
+
+    // Peserta wajib akun Google asli, dan namanya wajib sama persis dengan
+    // nama akun itu (bukan ketikan bebas).
+    function isGoogleUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    // Dua koleksi ini selalu kosong. Situs nyoba baca ke sini buat nanya
+    // "akun ini boleh masuk panel?" dan "akun ini owner?".
     match /adminCheck/{id} {
-      allow read: if isAdmin();
+      allow read: if isEditor();
+      allow write: if false;
+    }
+    match /ownerCheck/{id} {
+      allow read: if isOwner();
       allow write: if false;
     }
 
     match /admins/{email} {
-      // Cuma pemilik email itu yang bisa ngecek dirinya admin atau bukan.
-      allow read: if request.auth != null && request.auth.token.email == email;
-      allow write: if false;
+      // Tiap orang bisa ngecek role-nya sendiri. Daftar lengkap cuma owner.
+      allow get: if hasEmail() && request.auth.token.email == email;
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['role', 'updatedAt'])
+        && request.resource.data.role in ['admin', 'editor']
+        && request.resource.data.updatedAt == request.time;
     }
 
     // Gambar (flyer, cover artikel) sebagai base64. Publik kebaca karena
@@ -44,20 +78,20 @@ service cloud.firestore {
     // ganti gambar = dokumen baru.
     match /media/{id} {
       allow read: if true;
-      allow create: if isAdmin()
+      allow create: if isEditor()
         && request.resource.data.keys().hasOnly(['data', 'type', 'w', 'h', 'createdAt'])
         && request.resource.data.data is string
         && request.resource.data.data.size() <= 1000000
         && request.resource.data.type in ['image/jpeg', 'image/png'];
-      allow delete: if isAdmin();
+      allow delete: if isEditor();
       allow update: if false;
     }
 
     match /articles/{slug} {
-      // Draft cuma kebaca admin. Query publik wajib pakai filter
+      // Draft cuma kebaca tim. Query publik wajib pakai filter
       // published == true (lihat lib/firestoreRest.ts).
-      allow read: if resource.data.published == true || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.published == true || isEditor();
+      allow write: if isEditor();
     }
 
     match /events/{slug} {
@@ -71,15 +105,13 @@ service cloud.firestore {
       // Daftar peserta yang tampil publik: nama + foto profil Google aja.
       match /participants/{uid} {
         allow read: if true;
-        allow create: if request.auth != null
+        allow create: if isGoogleUser()
           && request.auth.uid == uid
           && eventOpen()
           && request.resource.data.keys().hasOnly(['name', 'photoURL', 'joinedAt'])
-          && request.resource.data.name is string
           && request.resource.data.name.size() > 0
-          && request.resource.data.name.size() <= 80
-          && request.resource.data.photoURL is string
-          && request.resource.data.photoURL.size() <= 600
+          && request.resource.data.name == request.auth.token.name
+          && request.resource.data.photoURL == request.auth.token.get('picture', '')
           && request.resource.data.joinedAt == request.time;
         allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
         allow update: if false;
@@ -89,13 +121,12 @@ service cloud.firestore {
       // bisa ditarik orang lain.
       match /contacts/{uid} {
         allow read: if isAdmin();
-        allow create: if request.auth != null
+        allow create: if isGoogleUser()
           && request.auth.uid == uid
           && eventOpen()
           && request.resource.data.keys().hasOnly(['name', 'email', 'wa', 'joinedAt'])
-          && request.resource.data.name is string
           && request.resource.data.name.size() > 0
-          && request.resource.data.name.size() <= 80
+          && request.resource.data.name == request.auth.token.name
           && request.resource.data.email == request.auth.token.email
           && request.resource.data.wa is string
           && request.resource.data.wa.size() <= 20

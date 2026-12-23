@@ -42,6 +42,17 @@ export function todayJakarta(): string {
   }).format(new Date());
 }
 
+/** Label hitung mundur dari tanggal event: "Malam ini", "Besok", "3 hari lagi". */
+export function countdownLabel(ymd: string, time: string, today: string): string {
+  const a = parseYmd(ymd);
+  const b = parseYmd(today);
+  if (!a || !b) return "";
+  const days = Math.round((a.getTime() - b.getTime()) / 86_400_000);
+  if (days < 0) return "Selesai";
+  if (days === 0) return Number(time.slice(0, 2)) >= 18 ? "Malam ini" : "Hari ini";
+  return days === 1 ? "Besok" : `${days} hari lagi`;
+}
+
 export function slugify(s: string): string {
   return s
     .toLowerCase()

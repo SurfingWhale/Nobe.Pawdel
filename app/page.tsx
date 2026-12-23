@@ -1,14 +1,15 @@
 import Link from "next/link";
-import ArticleCard from "@/components/ArticleCard";
 import ClubBadge from "@/components/ClubBadge";
 import ClubTee from "@/components/ClubTee";
-import EmptyState from "@/components/EmptyState";
-import EventCard from "@/components/EventCard";
+import { FlyerCard, NextMatch, Podium, SectionHead, StoryCard } from "@/components/home";
 import Marquee from "@/components/Marquee";
-import ScrollBox from "@/components/ScrollBox";
+import PhotoGallery from "@/components/PhotoGallery";
 import Wordmark from "@/components/Wordmark";
 import { listArticles, listEvents, splitEvents } from "@/lib/firestoreRest";
-import { todayJakarta } from "@/lib/format";
+import { countdownLabel, todayJakarta } from "@/lib/format";
+import { bodyMediaIds } from "@/lib/markdown";
+import { mediaUrl } from "@/lib/media";
+import { readStandings } from "@/lib/standings";
 
 export const revalidate = 60;
 
@@ -35,8 +36,17 @@ const PILLARS = [
 
 export default async function Home() {
   const [events, articles] = await Promise.all([listEvents(), listArticles()]);
-  const { upcoming, past } = splitEvents(events, todayJakarta());
-  const shownEvents = upcoming.length ? upcoming : past.slice(0, 6);
+  const today = todayJakarta();
+  const { upcoming, past } = splitEvents(events, today);
+  const next = upcoming[0] ?? null;
+  const others = [...upcoming.slice(1), ...past].slice(0, 10);
+  // Podium & foto ngambil dari artikel recap paling baru yang punya isinya.
+  const recap = articles.find((a) => readStandings(a.body).length >= 3) ?? null;
+  const podium = recap ? readStandings(recap.body).slice(0, 3) : [];
+  const photos = articles
+    .flatMap((a) => bodyMediaIds(a.body))
+    .slice(0, 12)
+    .map((id) => ({ src: mediaUrl(id), caption: "" }));
 
   return (
     <>
@@ -100,81 +110,65 @@ export default async function Home() {
 
       <Marquee />
 
-      {/* EVENT + ARTIKEL — dua kotak scroll dengan tinggi sama */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow text-nobe">{upcoming.length ? "Jadwal terdekat" : "Event terakhir"}</p>
-                <h2 className="font-display text-4xl uppercase leading-none sm:text-5xl">Event</h2>
-              </div>
-              <Link href="/events" className="font-extrabold uppercase text-nobe hover:underline">
-                Semua →
-              </Link>
-            </div>
-            <ScrollBox label="Daftar event">
-              {shownEvents.length ? (
-                <ul className="space-y-3">
-                  {shownEvents.map((e) => (
-                    <li key={e.slug}>
-                      <EventCard event={e} past={!upcoming.length} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState title="Belum ada event" note="Flyer sesi berikutnya bakal nongol di sini begitu diumumin." />
-              )}
-            </ScrollBox>
-          </div>
-          <div>
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow text-nobe">Dari club</p>
-                <h2 className="font-display text-4xl uppercase leading-none sm:text-5xl">Artikel</h2>
-              </div>
-              <Link href="/articles" className="font-extrabold uppercase text-nobe hover:underline">
-                Semua →
-              </Link>
-            </div>
-            <ScrollBox label="Daftar artikel">
-              {articles.length ? (
-                <ul className="space-y-3">
-                  {articles.map((a) => (
-                    <li key={a.slug}>
-                      <ArticleCard article={a} />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState title="Belum ada artikel" note="Cerita sesi, tips main, dan kabar club bakal ditulis di sini." />
-              )}
-            </ScrollBox>
-          </div>
-        </div>
-      </section>
+      <NextMatch event={next} label={next ? countdownLabel(next.date, next.time, today) : ""} />
 
-      {/* CLUB CULTURE */}
-      <section id="club" className="scroll-mt-20 border-y-4 border-ink bg-cream">
+      {recap && podium.length === 3 ? <Podium article={recap} rows={podium} /> : null}
+
+      {photos.length >= 3 ? (
+        <section className="overflow-hidden border-b-4 border-ink bg-ball py-14" aria-labelledby="foto-title">
+          <SectionHead id="foto-title" eyebrow="Dari lapangan" title="Muka-muka NOBE" tone="ink" note="Geser terus, gak ada ujungnya. Tap buat gedein." />
+          <PhotoGallery photos={photos} strip />
+        </section>
+      ) : null}
+
+      {/* CLUB CULTURE: foto asli dari sesi, dikasih blok warna club */}
+      <section id="club" className="scroll-mt-20 border-b-4 border-ink bg-cream">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
           <p className="eyebrow text-nobe">Club culture</p>
-          <h2 className="mt-2 max-w-3xl font-display text-4xl uppercase leading-[0.95] sm:text-6xl">
+          <h2 className="rise mt-2 max-w-3xl font-display text-4xl uppercase leading-[0.95] sm:text-6xl">
             Bukan cuma lapangan. <span className="text-nobe">Ini club.</span>
           </h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {PILLARS.map((p) => (
-              <div key={p.no} className={`flex min-h-64 flex-col rounded-3xl border-4 border-ink p-6 block-shadow ${p.cls}`}>
-                <span className="font-varsity text-6xl leading-none">{p.no}</span>
-                <h3 className="mt-auto font-display text-3xl uppercase leading-none">{p.title}</h3>
-                <p className="mt-3 text-sm font-semibold opacity-90">{p.body}</p>
-              </div>
-            ))}
+          {/* HP: geser ke samping. Layar lebar: tiga kolom. */}
+          <div className="strip -mx-4 mt-8 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:p-0">
+            {PILLARS.map((p, i) => {
+              const photo = photos[photos.length - 1 - i];
+              return (
+                <div key={p.no} className={`flex w-[19rem] flex-col overflow-hidden rounded-3xl border-4 border-ink block-shadow md:w-auto ${p.cls}`}>
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={photo.src} alt="" loading="lazy" className="aspect-[4/3] w-full border-b-4 border-ink object-cover object-[50%_25%]" />
+                  ) : null}
+                  <div className="flex flex-1 items-start gap-4 p-5">
+                    <span className="font-varsity text-5xl leading-none">{p.no}</span>
+                    <div>
+                      <h3 className="font-display text-2xl uppercase leading-none">{p.title}</h3>
+                      <p className="mt-2 text-sm font-semibold opacity-90">{p.body}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
+      {articles.length || others.length ? (
+        <section className="py-16" aria-labelledby="arsip-title">
+          <SectionHead id="arsip-title" eyebrow="Dari club" title="Cerita & flyer" />
+          <ul className="strip">
+            {articles.slice(0, 6).map((a) => <li key={`a-${a.slug}`}><StoryCard article={a} /></li>)}
+            {others.map((e) => <li key={`e-${e.slug}`}><FlyerCard event={e} past={e.date < today} /></li>)}
+            <li className="grid w-60 content-center gap-3">
+              <Link href="/articles" className="rounded-2xl border-4 border-ink bg-ball p-5 font-display text-lg uppercase leading-tight">Semua artikel →</Link>
+              <Link href="/events" className="rounded-2xl border-4 border-ink bg-nobe p-5 font-display text-lg uppercase leading-tight text-paper">Semua event →</Link>
+            </li>
+          </ul>
+        </section>
+      ) : null}
+
       {/* CLUB KIT — identitas merch */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section className="border-t-4 border-ink">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid items-center gap-10 md:grid-cols-[1fr_1.4fr]">
           <div>
             <p className="eyebrow text-nobe">Club kit</p>
@@ -201,6 +195,7 @@ export default async function Home() {
               <p className="mt-2 text-center text-xs font-extrabold uppercase tracking-widest">Night</p>
             </div>
           </div>
+        </div>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import LoopStrip from "./LoopStrip";
 
 export type Photo = { src: string; caption: string };
 
@@ -9,9 +10,9 @@ export type Photo = { src: string; caption: string };
  * pakai tombol ✕, tap di luar foto, atau Esc. Pakai <dialog> bawaan browser,
  * jadi fokus keyboard dan tombol back Android udah diurus browser.
  */
-export default function PhotoGallery({ photos }: { photos: Photo[] }) {
+export default function PhotoGallery({ photos, strip = false }: { photos: Photo[]; strip?: boolean }) {
   const many = photos.length > 1;
-  const boxed = photos.length > 6;
+  const boxed = !strip && photos.length > 6;
   const dialog = useRef<HTMLDialogElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -47,7 +48,8 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      {/* Galeri panjang tetap di kotak tinggi tetap, scroll di dalam. */}
+      {strip ? <LoopStrip photos={photos} onOpen={show} /> : (
+      /* Galeri panjang tetap di kotak tinggi tetap, scroll di dalam. */
       <div
         className={`photos ${many ? "photos-grid" : ""} ${boxed ? "photos-box scrollbox h-[34rem]" : ""}`}
         {...(boxed ? { role: "region", "aria-label": "Galeri foto", tabIndex: 0 } : {})}
@@ -69,6 +71,7 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
           </figure>
         ))}
       </div>
+      )}
 
       <dialog
         ref={dialog}
