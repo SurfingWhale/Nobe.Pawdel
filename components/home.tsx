@@ -4,6 +4,7 @@ import { dateParts, formatIsoDate } from "@/lib/format";
 import { articleImage } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
 import type { StandingRow } from "@/lib/standings";
+import type { SeasonRow } from "@/lib/season";
 import type { Article, ClubEvent } from "@/lib/types";
 
 /** Judul gede. Katanya naik satu-satu pas keliatan (lihat Reveal). */
@@ -106,11 +107,13 @@ export function StoryCard({ article }: { article: Article }) {
 }
 
 /** Papan skor dari klasemen terakhir. Yang ngumpet gak ada: selebihnya di ceritanya. */
-export function Scoreboard({ article, rows }: { article: Article; rows: StandingRow[] }) {
+export function Scoreboard({ article, rows, leader }: { article: Article; rows: StandingRow[]; leader?: SeasonRow }) {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 sm:px-6" aria-labelledby="podium-title">
       <Link href={`/articles/${article.slug}`} className="press block overflow-hidden rounded-xl border-2 border-ink bg-nobe text-paper md:grid md:grid-cols-[1fr_1.4fr]">
-        <div className="p-5 sm:p-8">
+        <div className="relative p-5 pr-28 sm:p-8 sm:pr-40">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/piala.svg" alt="" width={260} height={280} loading="lazy" className="absolute bottom-0 right-4 h-24 w-auto translate-y-1 md:h-36 md:bottom-6 md:right-6" />
           <h2 id="podium-title" className="loud text-3xl sm:text-5xl">Klasemen terakhir</h2>
           <p className="mt-2 text-sm font-semibold sm:text-base">{article.title.replace(/^Recap /, "")}</p>
           <p className="mt-4 hidden font-bold text-ball underline underline-offset-4 md:block">Lihat lengkapnya</p>
@@ -126,6 +129,12 @@ export function Scoreboard({ article, rows }: { article: Article; rows: Standing
         </ol>
         <p className="border-t-2 border-ink bg-paper px-5 py-3 text-sm font-bold text-nobe-deep md:hidden">Lihat lengkapnya</p>
       </Link>
+      {leader ? (
+        <Link href="/klasemen" className="press mt-3 flex min-h-12 items-center justify-between gap-4 text-sm font-bold sm:text-lg">
+          <span>Musim ini {leader.name} mimpin, {leader.points} poin</span>
+          <span className="shrink-0 text-nobe-deep underline underline-offset-4">Klasemen musim</span>
+        </Link>
+      ) : null}
     </section>
   );
 }

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import PlayPause from "./PlayPause";
 import { useAutoplay } from "./useAutoplay";
 
-export type Banner = { href: string; chip: string; title: string; meta: string; img: string; look: "flyer" | "photo" | "cat"; cta: string };
+export type Banner = { href: string; chip: string; title: string; meta: string; img: string; look: "flyer" | "photo" | "art"; cta: string };
 
 /** Banner geser di atas beranda. Jalan sendiri pelan-pelan, diam dulu kalau disentuh. */
 export default function BannerStrip({ banners }: { banners: Banner[] }) {
@@ -37,7 +37,7 @@ export default function BannerStrip({ banners }: { banners: Banner[] }) {
       <ul ref={box} onScroll={onScroll} className="banner-strip">
         {banners.map((b, i) => (
           <li key={b.href + i}>
-            <Link href={b.href} draggable={false} className={`relative flex h-full items-center overflow-hidden rounded-xl border-2 border-ink ${b.look === "cat" ? "bg-ball text-ink" : "bg-nobe-ink text-paper"}`}>
+            <Link href={b.href} draggable={false} className={`relative flex h-full items-center overflow-hidden rounded-xl border-2 border-ink ${b.look === "art" ? "bg-ball text-ink" : "bg-nobe-ink text-paper"}`}>
               {b.look === "photo" ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,7 +50,7 @@ export default function BannerStrip({ banners }: { banners: Banner[] }) {
                 <span className="block text-xs font-bold sm:text-base">{b.chip}</span>
                 <span className="loud mt-1 line-clamp-3 break-words text-xl sm:text-4xl">{b.title}</span>
                 {b.meta ? <span className="mt-1 line-clamp-1 text-xs font-semibold sm:text-base">{b.meta}</span> : null}
-                <span className={`mt-2.5 inline-block text-sm font-extrabold underline decoration-2 underline-offset-4 sm:mt-5 sm:text-lg ${b.look === "cat" ? "" : "text-ball"}`}>{b.cta}</span>
+                <span className={`mt-2.5 inline-block text-sm font-extrabold underline decoration-2 underline-offset-4 sm:mt-5 sm:text-lg ${b.look === "art" ? "" : "text-ball"}`}>{b.cta}</span>
               </span>
               {b.look !== "photo" ? (
                 // eslint-disable-next-line @next/next/no-img-element

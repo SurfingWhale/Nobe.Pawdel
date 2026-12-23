@@ -5,7 +5,7 @@ const HEAD = "| # | Nama | Main | Menang | Poin |";
 const BLOCK_RE = /^\| # \| Nama \| Main \| Menang \| Poin \|(?:\n\|.*)*/m;
 
 const cell = (v: string) => v.replace(/[|\n]/g, " ").trim();
-const n = (v: string) => Number(v.replace(",", ".")) || 0;
+export const n = (v: string) => Number(v.replace(",", ".")) || 0;
 
 export function buildStandings(rows: StandingRow[]): string {
   const sorted = rows

@@ -18,6 +18,7 @@ export default function Footer() {
           <ul className="mt-4 space-y-2 font-bold">
             <li><Link className="hover:text-ball" href="/events">Event</Link></li>
             <li><Link className="hover:text-ball" href="/articles">Cerita</Link></li>
+            <li><Link className="hover:text-ball" href="/klasemen">Klasemen musim</Link></li>
             <li><Link className="hover:text-ball" href="/#club">Club</Link></li>
           </ul>
         </div>

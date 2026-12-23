@@ -10,6 +10,7 @@ import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 import { DEFAULT_INTRO, parseGallery, parseHomeSettings, resolveHomePhotos, type HomeSection } from "@/lib/homeSettings";
 import { articleImage, bodyMediaIds } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
+import { seasonTable } from "@/lib/season";
 import { readStandings } from "@/lib/standings";
 
 export const revalidate = 60;
@@ -41,6 +42,7 @@ export default async function Home() {
   const others = upcoming.slice(1, 9);
   // Papan skor & foto ngambil dari artikel recap paling baru yang punya isinya.
   const recap = articles.find((a) => readStandings(a.body).length >= 3) ?? null;
+  const season = seasonTable(articles);
   const podium = recap ? readStandings(recap.body).slice(0, 5) : [];
   const picked = resolveHomePhotos(home.cards, parseGallery(gallery), articles.flatMap((a) => bodyMediaIds(a.body)));
   const photos = picked.photos.map((id) => ({ src: mediaUrl(id), caption: "" }));
@@ -69,12 +71,12 @@ export default async function Home() {
       look: "flyer",
     } satisfies Banner] : []),
     ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada muka kamu gak?", cta: "Cek galeri", img: photos[0].src, look: "photo" } satisfies Banner] : []),
-    { href: "/events", chip: "Pemula welcome", title: "Baru pegang raket?", meta: "Sama, kita juga pernah.", cta: "Cari jadwal", img: "/brand/nobe-mascot.png", look: "cat" },
+    { href: "/events", chip: "Pemula welcome", title: "Baru pegang raket?", meta: "Sama, kita juga pernah.", cta: "Cari jadwal", img: "/brand/gear.svg", look: "art" },
   ];
 
   // Urutan tampilnya ngikut pengaturan tab Beranda di panel admin.
   const section: Record<HomeSection, ReactNode> = {
-    podium: recap ? <Scoreboard article={recap} rows={podium} /> : null,
+    podium: recap ? <Scoreboard article={recap} rows={podium} leader={season.sessions.length > 1 ? season.rows[0] : undefined} /> : null,
     gallery: photos.length >= 3 ? (
       <section id="foto" className="scroll-mt-24 overflow-hidden" aria-labelledby="foto-title">
         <SectionHead id="foto-title" title="Muka-muka NOBE" />
@@ -142,25 +144,25 @@ export default async function Home() {
     <>
       <Reveal />
       <section className="overflow-hidden">
-        <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-16 md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:gap-10">
+        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-16 md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:gap-10">
           <h1 className="hero-title loud">
             {["Gak harus", "jago buat"].map((t, i) => (
               <Fragment key={t}><span className="hero-word" style={{ "--i": i } as React.CSSProperties}>{t}</span> <br /></Fragment>
             ))}
             <span className="hero-word" style={{ "--i": 2 } as React.CSSProperties}><span className="mark">mulai</span></span>
           </h1>
-          {/* Lengkungan hijau di atas putih, persis logonya. */}
-          <div className="mt-5 grid grid-cols-[1fr_1.1fr] items-end gap-4 md:mt-0 md:grid-cols-1">
-            <p className="text-sm leading-relaxed text-muted sm:text-lg md:order-2">{home.intro || DEFAULT_INTRO}</p>
+          {/* Kucingnya keluar dari lengkungan, raketnya nyusul ke samping judul. */}
+          <div className="contents md:block">
             <picture>
               {/* HP yang di-set "kurangi gerakan" dapat gambar diam */}
-              <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/nobe-mascot.png" />
+              <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/aksi.png" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/nobe-cat.svg" alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel" width={488} height={383} fetchPriority="high" className="h-auto w-full" />
+              <img src="/brand/aksi.svg" alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel" width={640} height={460} fetchPriority="high" className="-mt-9 ml-auto h-auto w-[84%] max-w-md md:mt-0 md:w-full md:max-w-none" />
             </picture>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
           </div>
         </div>
-        <div className="mt-8 sm:mt-14"><BannerStrip banners={banners} /></div>
+        <div className="mt-5 sm:mt-14"><BannerStrip banners={banners} /></div>
       </section>
 
       <NextMatch event={next} label={next ? countdownLabel(next.date, next.time, today) : ""} joined={joined} />

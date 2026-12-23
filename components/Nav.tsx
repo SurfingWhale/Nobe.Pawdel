@@ -8,12 +8,12 @@ import Wordmark from "./Wordmark";
 const LINKS = [
   { href: "/events", label: "Event" },
   { href: "/articles", label: "Cerita" },
-  { href: "/#club", label: "Club" },
+  { href: "/klasemen", label: "Skor" },
 ];
 
 export default function Nav() {
   const path = usePathname();
-  const here = (href: string) => href !== "/#club" && path.startsWith(href);
+  const here = (href: string) => path.startsWith(href);
   return (
     <header className="sticky top-0 z-50 border-b border-ink/15 bg-paper/95 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
