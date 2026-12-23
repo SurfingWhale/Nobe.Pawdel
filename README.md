@@ -31,12 +31,16 @@ langsung tiap simpan.
 1. **Firebase project** → bikin project baru (mis. `nobe-pawdel`), tambah
    *Web app*, salin config-nya.
 2. **Authentication** → Sign-in method → aktifin **Google**.
+   Kolom *support email* wajib dipilih dulu, baru tombol Save nyala.
    Settings → Authorized domains → tambah `nobepawdel.vercel.app`
    (dan domain preview Vercel kalau mau tes login di preview).
 3. **Firestore** → Create database (mode production).
-   Rules → tempel isi `firestore.rules` → Publish.
-4. **Admin** → Firestore → Start collection `admins` → Document ID = email
-   Google admin (persis), field bebas (mis. `role: "owner"`).
+   Database ID biarin `(default)`.
+4. **Rules + admin** → Firestore → Rules → tempel isi `firestore.rules`,
+   ganti `GANTI_EMAIL_ADMIN` jadi email Google admin (huruf kecil) → Publish.
+   Lebih dari satu: `['a@gmail.com', 'b@gmail.com']`. Emailnya cukup di
+   console, jangan di-commit. Alternatif: bikin koleksi `admins` dengan
+   Document ID = email admin.
 5. **Vercel** → Settings → Environment Variables → isi config Firebase →
    Redeploy. Dua gaya nama sama-sama jalan: `NEXT_PUBLIC_FIREBASE_API_KEY`
    dst. (lihat `.env.local.example`), atau persis nama kunci firebaseConfig

@@ -9,13 +9,28 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Admin = email yang punya dokumen di koleksi `admins` (ID dokumen =
-    // email persis). Ditambah manual lewat console, gak bisa ditulis dari
-    // situs. Email admin sengaja gak ditulis di repo publik ini.
+    // Admin bisa dipasang lewat salah satu dari dua cara:
+    //  1. Tulis emailnya di adminEmails() PAS nempel rules ini di console
+    //     (paling gampang dari HP). Jangan di-commit: repo ini publik.
+    //     Tiap nempel ulang rules, isi lagi emailnya.
+    //  2. Bikin dokumen di koleksi `admins` (ID dokumen = email persis).
+    // Dua-duanya cuma bisa diubah lewat console, bukan dari situs.
+    function adminEmails() {
+      return ['GANTI_EMAIL_ADMIN'];
+    }
+
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+        && (request.auth.token.email in adminEmails()
+          || exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    }
+
+    // Koleksi ini selalu kosong. Situs nyoba baca ke sini buat nanya
+    // "akun ini admin bukan?": boleh baca = admin, ditolak = bukan.
+    match /adminCheck/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
     }
 
     match /admins/{email} {

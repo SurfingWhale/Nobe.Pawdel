@@ -1,14 +1,14 @@
 "use client";
 
 import { onAuthStateChanged, type User } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, getDocsFromServer, limit, query } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { auth, authErrorMessage, db, firebaseEnabled, loginWithGoogle, logout } from "@/lib/firebase";
 import ArticlesAdmin from "./ArticlesAdmin";
 import EventsAdmin from "./EventsAdmin";
 import { Btn } from "./ui";
 
-type Gate = "loading" | "out" | "checking" | "denied" | "admin";
+type Gate = "loading" | "out" | "checking" | "denied" | "error" | "admin";
 
 export default function AdminApp() {
   const [user, setUser] = useState<User | null>(null);
@@ -23,11 +23,14 @@ export default function AdminApp() {
       if (!u) return setGate("out");
       setGate("checking");
       try {
-        // Rules cuma ngizinin baca dokumen admins/{email} punya sendiri.
-        const snap = await getDoc(doc(db!, "admins", u.email ?? "-"));
-        setGate(snap.exists() ? "admin" : "denied");
-      } catch {
-        setGate("denied");
+        // Koleksi adminCheck kosong; rules cuma ngizinin admin bacanya.
+        await getDocsFromServer(query(collection(db!, "adminCheck"), limit(1)));
+        setGate("admin");
+      } catch (e) {
+        const code = (e as { code?: string })?.code ?? "";
+        console.error("[admin] cek akses:", e);
+        setErr(code || "unknown");
+        setGate(code === "permission-denied" ? "denied" : "error");
       }
     });
   }, []);
@@ -72,13 +75,28 @@ export default function AdminApp() {
     );
   }
 
+  if (gate === "error") {
+    return (
+      <Shell>
+        <h1 className="font-display text-4xl uppercase">Database belum kebaca</h1>
+        <p className="mt-3 text-muted">
+          Ini bukan soal akun kamu. Kemungkinan database Firestore belum dibuat, atau koneksinya lagi putus.
+          Cek bagian “Setup sekali” di README, terus coba lagi.
+        </p>
+        <p className="mt-2 text-sm text-muted">Kode: {err}</p>
+        <Btn className="mt-6" onClick={() => window.location.reload()}>Coba lagi</Btn>
+      </Shell>
+    );
+  }
+
   if (gate === "denied") {
     return (
       <Shell>
         <h1 className="font-display text-4xl uppercase">Bukan akun admin</h1>
         <p className="mt-3 text-muted">
-          {user?.email} belum terdaftar sebagai admin. Admin ditambah lewat koleksi{" "}
-          <code className="rounded bg-cream px-1">admins</code> di Firestore (ID dokumen = email).
+          {user?.email} belum terdaftar sebagai admin. Tulis email ini di{" "}
+          <code className="rounded bg-cream px-1">adminEmails()</code> di Firebase console → Firestore → Rules, terus
+          Publish.
         </p>
         <Btn tone="ghost" className="mt-6" onClick={logout}>Ganti akun</Btn>
       </Shell>
