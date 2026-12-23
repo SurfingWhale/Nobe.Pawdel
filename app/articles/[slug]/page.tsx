@@ -6,6 +6,7 @@ import { getArticle } from "@/lib/firestoreRest";
 import { formatIsoDate } from "@/lib/format";
 import { Markdown, plainText } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
+import { FORMATS, shareImage } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
@@ -17,8 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = await getArticle(slug);
   if (!a) return { title: "Artikel gak ketemu" };
   const description = a.excerpt || plainText(a.body);
-  // Tanpa gambar sendiri, preview link pakai logo club.
-  const image = a.ogId ? `${SITE_URL}${mediaUrl(a.ogId)}` : `${SITE_URL}/opengraph-image.jpg`;
+  const image = `${SITE_URL}${shareImage("articles", a, "og")}`;
   return {
     title: a.title,
     description,
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `${SITE_URL}/articles/${a.slug}`,
       publishedTime: a.publishedAt || undefined,
-      images: [{ url: image }],
+      images: [{ url: image, width: FORMATS.og.w, height: FORMATS.og.h, type: "image/jpeg", alt: a.title }],
     },
     twitter: { card: "summary_large_image", title: a.title, description, images: [image] },
   };
@@ -61,7 +61,7 @@ export default async function ArticlePage({ params }: Props) {
         </div>
         <div className="mt-12 rounded-3xl border-4 border-ink bg-nobe p-6">
           <p className="mb-4 font-display text-2xl uppercase text-paper">Share ke tim kamu</p>
-          <ShareButtons url={url} text={a.title} />
+          <ShareButtons url={url} text={a.title} name={a.slug} banners={{ story: shareImage("articles", a, "story"), feed: shareImage("articles", a, "feed") }} />
         </div>
       </div>
     </article>

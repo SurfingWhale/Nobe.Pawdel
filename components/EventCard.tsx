@@ -31,7 +31,7 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
             <div className="text-[0.6rem] font-extrabold tracking-widest">{d.month}</div>
           </div>
           <div className="min-w-0">
-            <h3 className="line-clamp-2 font-display text-lg uppercase leading-tight group-hover:text-nobe sm:text-xl">
+            <h3 className="line-clamp-2 break-words font-display text-base uppercase leading-tight group-hover:text-nobe sm:text-xl">
               {event.title}
             </h3>
             <p className="mt-1 text-sm text-muted">
@@ -43,13 +43,13 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
         <p className="mt-2 line-clamp-1 text-sm font-semibold">{event.location}</p>
         <div className="mt-auto flex items-center justify-between pt-3">
           <span
-            className={`rounded-full px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-widest ${
+            className={`whitespace-nowrap rounded-full px-3 py-1 text-[0.65rem] font-extrabold uppercase tracking-widest ${
               past ? "bg-muted/20 text-muted" : closed ? "bg-ink text-paper" : "bg-nobe text-paper"
             }`}
           >
             {past ? "Selesai" : closed ? "Pendaftaran tutup" : "Buka pendaftaran"}
           </span>
-          <span className="text-sm font-extrabold uppercase text-nobe">Lihat →</span>
+          <span className="hidden text-sm font-extrabold uppercase text-nobe sm:inline">Lihat →</span>
         </div>
       </div>
     </Link>

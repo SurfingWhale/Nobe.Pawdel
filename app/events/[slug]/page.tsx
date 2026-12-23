@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import ShareButtons from "@/components/ShareButtons";
 import CatIntro from "@/components/CatIntro";
 import Wordmark from "@/components/Wordmark";
-import { getEvent } from "@/lib/firestoreRest";
+import EventCard from "@/components/EventCard";
+import ScrollBox from "@/components/ScrollBox";
+import { getEvent, listEvents, splitEvents } from "@/lib/firestoreRest";
 import { dateParts, todayJakarta } from "@/lib/format";
 import { Markdown, plainText } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
+import { FORMATS, shareImage } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 import JoinPanel from "./JoinPanel";
 
@@ -20,9 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ev = await getEvent(slug);
   if (!ev) return { title: "Event gak ketemu" };
   const d = dateParts(ev.date);
-  const description = `${d.full}${ev.time ? ` · ${ev.time}` : ""} · ${ev.location}. ${plainText(ev.description, 110)}`;
-  // Tanpa gambar sendiri, preview link pakai logo club.
-  const image = ev.ogId ? `${SITE_URL}${mediaUrl(ev.ogId)}` : `${SITE_URL}/opengraph-image.jpg`;
+  const when = [d.full, ev.time, ev.location].filter(Boolean).join(" · ");
+  const description = [when, plainText(ev.description, 110)].filter(Boolean).join(". ");
+  const image = `${SITE_URL}${shareImage("events", ev, "og")}`;
   return {
     title: ev.title,
     description,
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: ev.title,
       description,
       url: `${SITE_URL}/events/${ev.slug}`,
-      images: [{ url: image, alt: `Flyer ${ev.title}` }],
+      images: [{ url: image, width: FORMATS.og.w, height: FORMATS.og.h, type: "image/jpeg", alt: `Flyer ${ev.title}` }],
     },
     twitter: { card: "summary_large_image", title: ev.title, description, images: [image] },
   };
@@ -45,7 +48,14 @@ export default async function EventPage({ params }: Props) {
   const d = dateParts(ev.date);
   const past = ev.date < todayJakarta();
   const url = `${SITE_URL}/events/${ev.slug}`;
-  const shareText = `${ev.title}\n${d.full}${ev.time ? ` · ${ev.time}` : ""}\n📍 ${ev.location}\n\nDaftar di sini:`;
+  const shareText = [
+    ev.title,
+    [d.full, ev.time].filter(Boolean).join(" · "),
+    ev.location ? `📍 ${ev.location}` : "",
+    "",
+    past ? "Lihat di sini:" : "Daftar di sini:",
+  ].filter((l, i) => l || i === 3).join("\n");
+  const others = splitEvents(await listEvents(), todayJakarta()).upcoming.filter((e) => e.slug !== ev.slug);
 
   return (
     <article>
@@ -86,7 +96,7 @@ export default async function EventPage({ params }: Props) {
               <Info label="Lokasi" value={ev.location || "—"} wide />
             </dl>
             <div className="mt-6">
-              <ShareButtons url={url} text={shareText} />
+              <ShareButtons url={url} text={shareText} name={ev.slug} banners={{ story: shareImage("events", ev, "story"), feed: shareImage("events", ev, "feed") }} />
             </div>
           </div>
         </div>
@@ -100,6 +110,25 @@ export default async function EventPage({ params }: Props) {
           </div>
         </div>
         <JoinPanel slug={ev.slug} quota={ev.quota} closed={ev.status === "closed" || past} past={past} />
+      </section>
+
+      {/* Yang datang dari link share bisa lanjut lihat jadwal lain. */}
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-2xl uppercase">Event lainnya <span className="text-nobe">({others.length})</span></h2>
+          <Link href="/events" className="rounded-full border-4 border-ink bg-ball px-5 py-2 text-sm font-extrabold uppercase block-shadow-sm">Buka katalog event →</Link>
+        </div>
+        {others.length ? (
+          <ScrollBox label="Event lainnya">
+            <ul className="grid gap-3 lg:grid-cols-2">
+              {others.map((e) => (
+                <li key={e.slug}><EventCard event={e} /></li>
+              ))}
+            </ul>
+          </ScrollBox>
+        ) : (
+          <p className="font-semibold text-muted">Belum ada jadwal lain. Event yang udah lewat ada di katalog.</p>
+        )}
       </section>
     </article>
   );
