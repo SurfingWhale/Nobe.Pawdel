@@ -161,6 +161,9 @@ body {
 .table-box .ranked tbody tr:first-child { background: var(--color-ball); }
 .table-box .ranked tbody tr:is(:nth-child(2), :nth-child(3)) { background: var(--color-cream); }
 
+.table-box .scores :is(th, td):nth-child(odd) { text-align: center; white-space: nowrap; }
+.table-box .scores td:nth-child(3) { font-weight: 800; }
+
 /* Intro kucing di halaman event: nutup layar sebentar, terus naik ke atas. */
 .cat-intro {
   position: fixed;

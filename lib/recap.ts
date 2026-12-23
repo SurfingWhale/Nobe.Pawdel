@@ -1,4 +1,5 @@
 import { dateParts, slugify } from "./format";
+import { buildMatches, putMatches, type MatchSheet } from "./matches";
 import { buildStandings, putStandings, readStandings, type StandingRow } from "./standings";
 import type { ClubEvent } from "./types";
 
@@ -22,6 +23,7 @@ export type RecapInput = {
   quote: string;
   quoteBy: string;
   photoIds: string[];
+  sheet?: MatchSheet;
 };
 
 const num = (v: string) => Number(v.replace(",", ".")) || 0;
@@ -58,10 +60,11 @@ export function isRecapOf(a: { slug: string; body: string }, event: Pick<ClubEve
 }
 
 /** Ganti skor di cerita yang udah ada. Kalimat juara ikut diganti, asal belum ditulis ulang manual. */
-export function swapResult(a: { body: string; excerpt: string }, rows: StandingRow[]): { body: string; excerpt: string } {
+export function swapResult(a: { body: string; excerpt: string }, rows: StandingRow[], sheet?: MatchSheet): { body: string; excerpt: string } {
   const old = readStandings(a.body);
   const was = winnerText(old);
-  const body = putStandings(a.body, rows);
+  const table = putStandings(a.body, rows);
+  const body = sheet ? putMatches(table, sheet) : table;
   return {
     body: was ? body.replace(was, () => winnerText(rows)) : body,
     excerpt: a.excerpt === winnerExcerpt(old) || !a.excerpt ? winnerExcerpt(rows) : a.excerpt,
@@ -91,6 +94,7 @@ export function composeRecap(r: RecapInput): { title: string; excerpt: string; b
     blocks.push(`> “${quote}”${r.quoteBy.trim() ? `\n> **${r.quoteBy.trim()}**` : ""}`);
   }
   if (rows.length) blocks.push("## Klasemen", buildStandings(rows));
+  if (r.sheet?.matches.length) blocks.push("## Skor per match", buildMatches(r.sheet));
   if (r.photoIds.length) blocks.push("## Galeri", r.photoIds.map((id) => `![](/media/${id})`).join("\n"));
   blocks.push("Mau ikut sesi berikutnya? Cek jadwalnya di menu Event.");
 

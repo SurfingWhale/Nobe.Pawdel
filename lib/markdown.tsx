@@ -74,7 +74,7 @@ function Table({ lines, k }: { lines: string[]; k: string }) {
   return (
     // Tabel panjang tetap di kotak tinggi tetap, scroll di dalam.
     <div className={`table-box scrollbox ${body.length > 8 ? "h-[28rem]" : ""}`} role="region" aria-label={ranked ? "Klasemen" : "Tabel"} tabIndex={0}>
-      <table className={ranked ? "ranked" : ""}>
+      <table className={ranked ? "ranked" : head[0] === "Match" ? "scores" : ""}>
         <thead>
           <tr>{head.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr>
         </thead>
