@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import PhotoGallery from "@/components/PhotoGallery";
 import { mediaUrl } from "./media";
 
 /**
@@ -52,28 +53,11 @@ export function bodyMediaIds(source: string): string[] {
 }
 
 function Photos({ lines }: { lines: string[] }) {
-  const many = lines.length > 1;
-  const boxed = lines.length > 6;
-  return (
-    // Galeri panjang tetap di kotak tinggi tetap, scroll di dalam.
-    <div
-      className={`photos ${many ? "photos-grid" : ""} ${boxed ? "photos-box scrollbox h-[34rem]" : ""}`}
-      {...(boxed ? { role: "region", "aria-label": "Galeri foto", tabIndex: 0 } : {})}
-    >
-      {lines.map((l, i) => {
-        const [, caption, id] = PHOTO_RE.exec(l.trim())!;
-        return (
-          <figure key={i}>
-            <a href={mediaUrl(id)} target="_blank" rel="noopener">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={mediaUrl(id)} alt={caption || "Foto kegiatan"} loading="lazy" />
-            </a>
-            {caption ? <figcaption>{caption}</figcaption> : null}
-          </figure>
-        );
-      })}
-    </div>
-  );
+  const photos = lines.map((l) => {
+    const [, caption, id] = PHOTO_RE.exec(l.trim())!;
+    return { src: mediaUrl(id), caption };
+  });
+  return <PhotoGallery photos={photos} />;
 }
 
 function Table({ lines, k }: { lines: string[]; k: string }) {

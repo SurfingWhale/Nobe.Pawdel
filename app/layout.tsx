@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: `%s — ${SITE_NAME}` },
   description: DESCRIPTION,
+  manifest: "/site.webmanifest",
+  appleWebApp: { capable: true, title: "NOBE", statusBarStyle: "default" },
   openGraph: {
     type: "website",
     locale: "id_ID",

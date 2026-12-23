@@ -12,7 +12,7 @@ import {
   setDoc,
   writeBatch,
 } from "firebase/firestore";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ScrollBox from "@/components/ScrollBox";
 import { db } from "@/lib/firebase";
 import { dateParts, slugify, todayJakarta } from "@/lib/format";
@@ -40,7 +40,7 @@ const EMPTY: Draft = {
 
 type Contact = { uid: string; name: string; email: string; wa: string; joinedAt: Date | null };
 
-export default function EventsAdmin() {
+export default function EventsAdmin({ create }: { create: number }) {
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [draft, setDraft] = useState<Draft>({ ...EMPTY, date: todayJakarta() });
   const [file, setFile] = useState<File | null>(null);
@@ -72,6 +72,14 @@ export default function EventsAdmin() {
     setFile(null);
     setMsg(null);
   }
+
+  const formRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!create) return;
+    // Draft baru yang lagi diketik jangan kehapus.
+    if (!isNew) startNew();
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [create]);
 
   function edit(e: ClubEvent) {
     setDraft({ ...e });
@@ -188,7 +196,7 @@ export default function EventsAdmin() {
         </ScrollBox>
       </Panel>
 
-      <div className="space-y-6">
+      <div ref={formRef} className="min-w-0 scroll-mt-24 space-y-6">
         <Panel title={isNew ? "Event baru" : "Edit event"}>
           <form onSubmit={save} className="grid gap-4 md:grid-cols-[14rem_1fr]">
             <div>

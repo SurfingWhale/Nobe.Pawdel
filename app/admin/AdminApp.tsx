@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { auth, authErrorMessage, db, firebaseEnabled, loginWithGoogle, logout } from "@/lib/firebase";
 import ArticlesAdmin from "./ArticlesAdmin";
 import EventsAdmin from "./EventsAdmin";
+import InstallHint from "./InstallHint";
 import { Btn } from "./ui";
 
 type Gate = "loading" | "out" | "checking" | "denied" | "error" | "admin";
@@ -15,6 +16,21 @@ export default function AdminApp() {
   const [gate, setGate] = useState<Gate>(firebaseEnabled ? "loading" : "out");
   const [tab, setTab] = useState<"events" | "articles">("events");
   const [err, setErr] = useState<string | null>(null);
+  // Naik tiap "bikin baru" dipencet; form-nya ngosongin diri dan scroll ke atas.
+  const [create, setCreate] = useState(0);
+
+  function startCreate(t: "events" | "articles") {
+    setTab(t);
+    setCreate((n) => n + 1);
+  }
+
+  // Shortcut dari ikon aplikasi: /admin?buat=event atau ?buat=artikel
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("buat");
+    if (want !== "event" && want !== "artikel") return;
+    startCreate(want === "event" ? "events" : "articles");
+    window.history.replaceState(null, "", "/admin");
+  }, []);
 
   useEffect(() => {
     if (!auth || !db) return;
@@ -115,20 +131,32 @@ export default function AdminApp() {
           <Btn tone="ghost" onClick={logout}>Keluar</Btn>
         </div>
       </div>
+      <InstallHint />
+      <div className="mb-6 grid grid-cols-2 gap-3">
+        <button type="button" onClick={() => startCreate("events")} className="rounded-2xl border-4 border-ink bg-ball p-4 text-left font-display text-lg uppercase leading-tight block-shadow-sm">
+          + Bikin event
+        </button>
+        <button type="button" onClick={() => startCreate("articles")} className="rounded-2xl border-4 border-ink bg-nobe p-4 text-left font-display text-lg uppercase leading-tight text-paper block-shadow-sm">
+          + Artikel & foto
+        </button>
+      </div>
       <div role="tablist" className="mb-6 inline-flex rounded-full border-4 border-ink bg-paper p-1">
         {(["events", "articles"] as const).map((t) => (
           <button
             key={t}
             role="tab"
             aria-selected={tab === t}
-            onClick={() => setTab(t)}
+            onClick={() => {
+              setTab(t);
+              setCreate(0);
+            }}
             className={`rounded-full px-5 py-2 text-sm font-extrabold uppercase tracking-wide ${tab === t ? "bg-nobe text-paper" : ""}`}
           >
             {t === "events" ? "Event & flyer" : "Artikel"}
           </button>
         ))}
       </div>
-      {tab === "events" ? <EventsAdmin /> : <ArticlesAdmin />}
+      {tab === "events" ? <EventsAdmin create={create} /> : <ArticlesAdmin create={create} />}
     </div>
   );
 }

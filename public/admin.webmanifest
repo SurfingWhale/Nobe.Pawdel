@@ -1,0 +1,53 @@
+{
+  "id": "/admin",
+  "name": "NOBE Admin",
+  "short_name": "NOBE Admin",
+  "description": "Bikin event, artikel, klasemen, dan upload foto.",
+  "lang": "id",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#109b58",
+  "theme_color": "#109b58",
+  "icons": [
+    {
+      "src": "/icons/admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/admin-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Bikin event",
+      "url": "/admin?buat=event",
+      "icons": [
+        {
+          "src": "/icons/admin-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tulis artikel & foto",
+      "url": "/admin?buat=artikel",
+      "icons": [
+        {
+          "src": "/icons/admin-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

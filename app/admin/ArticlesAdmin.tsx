@@ -25,7 +25,7 @@ const EMPTY: Article = {
   updatedAt: "",
 };
 
-export default function ArticlesAdmin() {
+export default function ArticlesAdmin({ create }: { create: number }) {
   const [items, setItems] = useState<Article[]>([]);
   const [draft, setDraft] = useState<Article>(EMPTY);
   const [file, setFile] = useState<File | null>(null);
@@ -90,6 +90,14 @@ export default function ArticlesAdmin() {
     setFile(null);
     setMsg(null);
   }
+
+  const formRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!create) return;
+    // Draft baru yang lagi diketik jangan kehapus.
+    if (!isNew) startNew();
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [create]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -187,6 +195,7 @@ export default function ArticlesAdmin() {
         </ScrollBox>
       </Panel>
 
+      <div ref={formRef} className="min-w-0 scroll-mt-24">
       <Panel
         title={isNew ? "Artikel baru" : "Edit artikel"}
         action={<Btn tone="ghost" type="button" onClick={() => setShowPreview((v) => !v)}>{showPreview ? "Tulis" : "Pratinjau"}</Btn>}
@@ -273,6 +282,7 @@ export default function ArticlesAdmin() {
           </form>
         )}
       </Panel>
+      </div>
     </div>
   );
 }
