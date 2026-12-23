@@ -163,6 +163,24 @@ export async function getArticle(slug: string): Promise<Article | null> {
   return a.published ? a : null;
 }
 
+/** Nama + foto yang udah daftar (datanya emang publik di halaman event). */
+export async function listJoined(slug: string): Promise<{ name: string; photo: string }[]> {
+  if (!BASE || !/^[a-z0-9-]{1,80}$/.test(slug)) return [];
+  try {
+    const res = await fetch(`${BASE}/events/${slug}/participants?pageSize=300`, { next: { revalidate: 60 } });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { documents?: { fields?: Fields }[] };
+    return (json.documents ?? []).map((d) => {
+      const f = decodeFields(d.fields ?? {});
+      const photo = str(f.photoURL);
+      return { name: str(f.name), photo: photo.startsWith("https://") ? photo : "" };
+    });
+  } catch (e) {
+    console.error("[firestoreRest] peserta gagal:", e);
+    return [];
+  }
+}
+
 /** Event yang belum lewat duluan (terdekat dulu), lalu yang sudah lewat. */
 export function splitEvents(events: ClubEvent[], today: string) {
   const upcoming = events

@@ -9,7 +9,8 @@ import { bodyMediaIds, Markdown } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
 import { putStandings, readStandings } from "@/lib/standings";
 import type { Article } from "@/lib/types";
-import { deleteMedia, randomSuffix, revalidate, uploadImage, uploadPhoto } from "./adminApi";
+import { deleteMedia, deleteUnused, randomSuffix, revalidate, uploadImage, uploadPhoto } from "./adminApi";
+import RecapForm from "./RecapForm";
 import StandingsEditor from "./StandingsEditor";
 import { Btn, Field, inputCls, Panel } from "./ui";
 
@@ -34,6 +35,8 @@ export default function ArticlesAdmin({ create }: { create: number }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [standings, setStandings] = useState(false);
+  // Cerita baru mulai dari tanya jawab recap; "bebas" = kertas kosong.
+  const [mode, setMode] = useState<"recap" | "free">("recap");
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -53,6 +56,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
   }, [file]);
 
   const isNew = !draft.slug;
+  const guided = isNew && mode === "recap";
   const set = <K extends keyof Article>(k: K, v: Article[K]) => setDraft((d) => ({ ...d, [k]: v }));
 
   /** Upload foto-foto terus selipin di posisi kursor (atau di akhir). */
@@ -80,7 +84,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
     }
     setBusy(false);
     setMsg(
-      `${ids.length} foto masuk ke isi artikel.${failed ? ` ${failed} foto gagal, coba lagi.` : ""} Jangan lupa pencet ${isNew ? "Publish" : "Simpan"}.`,
+      `${ids.length} foto masuk ke isi cerita.${failed ? ` ${failed} foto gagal, coba lagi.` : ""} Jangan lupa pencet ${isNew ? "Publish" : "Simpan"}.`,
     );
   }
 
@@ -89,6 +93,8 @@ export default function ArticlesAdmin({ create }: { create: number }) {
     setDraft(EMPTY);
     setFile(null);
     setMsg(null);
+    setMode("recap");
+    setShowPreview(false);
   }
 
   const formRef = useRef<HTMLDivElement>(null);
@@ -99,7 +105,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [create]);
 
-  async function save(e: React.FormEvent) {
+  async function save(e: React.SyntheticEvent) {
     e.preventDefault();
     if (!db) return;
     if (!draft.title.trim() || !draft.body.trim()) return setMsg("Judul dan isi wajib diisi.");
@@ -132,7 +138,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
       await setDoc(doc(db, "articles", slug), data);
       if (file && !isNew) await deleteMedia(db, old);
       const kept = bodyMediaIds(data.body);
-      await deleteMedia(db, before.filter((id) => !kept.includes(id)));
+      await deleteUnused(db, before.filter((id) => !kept.includes(id)));
       await revalidate(["/", "/articles", `/articles/${slug}`]);
       setDraft(data);
       setFile(null);
@@ -147,15 +153,15 @@ export default function ArticlesAdmin({ create }: { create: number }) {
 
   async function remove() {
     if (!db || isNew) return;
-    if (!window.confirm(`Hapus artikel "${draft.title}"? Gak bisa dibalikin.`)) return;
+    if (!window.confirm(`Hapus cerita "${draft.title}"? Gak bisa dibalikin.`)) return;
     setBusy(true);
     try {
       await deleteDoc(doc(db, "articles", draft.slug));
       const saved = items.find((a) => a.slug === draft.slug)?.body ?? "";
-      await deleteMedia(db, [draft.coverId, draft.ogId, ...new Set([...bodyMediaIds(saved), ...bodyMediaIds(draft.body)])]);
+      await deleteUnused(db, [draft.coverId, draft.ogId, ...new Set([...bodyMediaIds(saved), ...bodyMediaIds(draft.body)])]);
       await revalidate(["/", "/articles", `/articles/${draft.slug}`]);
       startNew();
-      setMsg("Artikel dihapus.");
+      setMsg("Cerita dihapus.");
     } catch (err) {
       setMsg(`Gagal hapus: ${(err as Error).message}`);
     } finally {
@@ -164,9 +170,9 @@ export default function ArticlesAdmin({ create }: { create: number }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
-      <Panel title="Artikel" action={<Btn tone="ghost" onClick={startNew}>+ Baru</Btn>}>
-        <ScrollBox label="Daftar artikel admin">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <Panel title="Cerita" action={<Btn tone="ghost" onClick={startNew}>+ Baru</Btn>}>
+        <ScrollBox label="Daftar cerita">
           {items.length ? (
             <ul className="space-y-2">
               {items.map((a) => (
@@ -176,10 +182,12 @@ export default function ArticlesAdmin({ create }: { create: number }) {
                     onClick={() => {
                       setStandings(false);
                       setDraft(a);
+                      setShowPreview(false);
                       setFile(null);
                       setMsg(null);
+                      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                     }}
-                    className={`w-full rounded-xl border-2 border-ink p-3 text-left ${a.slug === draft.slug ? "bg-ball" : "bg-paper hover:bg-cream"}`}
+                    className={`w-full rounded-xl border border-ink/20 p-3 text-left ${a.slug === draft.slug ? "bg-ball" : "bg-paper hover:bg-cream"}`}
                   >
                     <span className="block truncate font-bold">{a.title}</span>
                     <span className="text-xs text-muted">
@@ -190,22 +198,49 @@ export default function ArticlesAdmin({ create }: { create: number }) {
               ))}
             </ul>
           ) : (
-            <p className="p-2 text-sm text-muted">Belum ada artikel.</p>
+            <p className="p-2 text-sm text-muted">Belum ada cerita.</p>
           )}
         </ScrollBox>
       </Panel>
 
       <div ref={formRef} className="min-w-0 scroll-mt-24">
       <Panel
-        title={isNew ? "Artikel baru" : "Edit artikel"}
-        action={<Btn tone="ghost" type="button" onClick={() => setShowPreview((v) => !v)}>{showPreview ? "Tulis" : "Pratinjau"}</Btn>}
+        title={isNew ? "Cerita baru" : "Edit cerita"}
+        action={guided ? null : <Btn tone="ghost" type="button" onClick={() => setShowPreview((v) => !v)}>{showPreview ? "Tulis" : "Pratinjau"}</Btn>}
       >
-        {showPreview ? (
-          <div className="scrollbox h-[34rem] rounded-2xl border-4 border-ink bg-paper p-5">
+        {isNew ? (
+          <div className="mb-4 flex rounded-full border border-ink/20 bg-paper p-1">
+            {([["recap", "Recap event"], ["free", "Tulis bebas"]] as const).map(([m, label]) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-9 flex-1 rounded-full text-sm font-extrabold ${mode === m ? "bg-ink text-paper" : ""}`}>{label}</button>
+            ))}
+          </div>
+        ) : null}
+        {guided && msg ? <p className="mb-3 font-bold text-nobe-deep" role="status">{msg}</p> : null}
+        {guided && db ? (
+          <RecapForm
+            db={db}
+            onDone={(r) => {
+              if (draft.body.trim() && !window.confirm("Tulisan yang belum disimpan bakal diganti. Lanjut?")) return;
+              setDraft({ ...EMPTY, title: r.title, excerpt: r.excerpt, body: r.body });
+              setFile(r.cover);
+              setMode("free");
+              setShowPreview(true);
+              setMsg("Ceritanya udah kesusun. Cek dulu, pencet Tulis kalau mau edit, terus Publish.");
+              formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          />
+        ) : showPreview ? (
+          <>
+          <div className="scrollbox h-[34rem] rounded-2xl border border-ink/15 bg-paper p-5">
             <h1 className="font-display text-3xl uppercase">{draft.title || "Judul artikel"}</h1>
             {draft.excerpt ? <p className="mt-2 font-semibold text-muted">{draft.excerpt}</p> : null}
-            <div className="prose-nobe mt-6"><Markdown source={draft.body || "Isi artikel…"} /></div>
+            <div className="prose-nobe mt-6"><Markdown source={draft.body || "Isi cerita…"} /></div>
           </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Btn type="button" disabled={busy} onClick={save}>{busy ? "Nyimpen…" : isNew ? "Publish" : "Simpan"}</Btn>
+            {msg ? <p className="min-w-0 flex-1 text-sm font-bold text-nobe-deep" role="status">{msg}</p> : null}
+          </div>
+          </>
         ) : (
           <form onSubmit={save} className="grid gap-4">
             <Field label="Judul">
@@ -236,7 +271,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
                 <textarea ref={bodyRef} className={`${inputCls} h-72 font-normal`} value={draft.body} onChange={(e) => set("body", e.target.value)} required />
               </Field>
               <div className="flex flex-wrap items-center gap-2">
-                <label className={`cursor-pointer rounded-full border-4 border-ink bg-ball px-4 py-1.5 text-sm font-extrabold uppercase block-shadow-sm focus-within:ring-4 focus-within:ring-ball ${busy ? "pointer-events-none opacity-50" : ""}`}>
+                <label className={`cursor-pointer rounded-full border border-ink/15 bg-ball px-4 py-1.5 text-sm font-extrabold uppercase block-shadow-sm focus-within:ring-4 focus-within:ring-ball ${busy ? "pointer-events-none opacity-50" : ""}`}>
                   + Foto
                   <input
                     type="file"
@@ -261,7 +296,7 @@ export default function ArticlesAdmin({ create }: { create: number }) {
                   onSave={(rows) => {
                     set("body", putStandings(draft.body, rows));
                     setStandings(false);
-                    setMsg("Klasemen masuk ke isi artikel. Cek di Pratinjau, terus simpan.");
+                    setMsg("Klasemen masuk ke isi cerita. Cek di Pratinjau, terus simpan.");
                   }}
                 />
               ) : null}

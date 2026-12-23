@@ -85,6 +85,7 @@ export default function EventsAdmin({ create }: { create: number }) {
     setDraft({ ...e });
     setFile(null);
     setMsg(null);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function save(e: React.FormEvent) {
@@ -162,7 +163,7 @@ export default function EventsAdmin({ create }: { create: number }) {
   const shareUrl = !isNew && typeof window !== "undefined" ? `${window.location.origin}/events/${draft.slug}` : "";
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <Panel title="Event" action={<Btn tone="ghost" onClick={startNew}>+ Baru</Btn>}>
         <ScrollBox label="Daftar event admin">
           {events.length ? (
@@ -175,15 +176,15 @@ export default function EventsAdmin({ create }: { create: number }) {
                     <button
                       type="button"
                       onClick={() => edit(e)}
-                      className={`flex w-full items-center gap-3 rounded-xl border-2 border-ink p-2 text-left ${active ? "bg-ball" : "bg-paper hover:bg-cream"}`}
+                      className={`flex w-full items-center gap-3 rounded-xl border border-ink/20 p-2 text-left ${active ? "bg-ball" : "bg-paper hover:bg-cream"}`}
                     >
                       <span className="w-12 shrink-0 text-center leading-none">
                         <span className="block font-varsity text-xl">{d.day}</span>
                         <span className="text-[0.6rem] font-extrabold">{d.month}</span>
                       </span>
-                      <span className="min-w-0">
+                      <span className="min-w-0 flex-1">
                         <span className="block truncate font-bold">{e.title}</span>
-                        <span className="text-xs text-muted">{e.status === "open" ? "Buka" : "Tutup"} · {e.location}</span>
+                        <span className="block truncate text-xs text-muted">{e.status === "open" ? "Buka" : "Tutup"} · {e.location}</span>
                       </span>
                     </button>
                   </li>
@@ -201,7 +202,7 @@ export default function EventsAdmin({ create }: { create: number }) {
           <form onSubmit={save} className="grid gap-4 md:grid-cols-[14rem_1fr]">
             <div>
               <Field label="Flyer" hint="JPG/PNG, otomatis dikecilin">
-                <div className="aspect-[4/5] overflow-hidden rounded-2xl border-4 border-dashed border-ink bg-paper">
+                <div className="mx-auto aspect-[4/5] max-w-48 overflow-hidden rounded-2xl border-4 border-dashed border-ink bg-paper md:max-w-none">
                   {preview || draft.flyerId ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={preview ?? mediaUrl(draft.flyerId)} alt="Pratinjau flyer" className="h-full w-full object-contain" />

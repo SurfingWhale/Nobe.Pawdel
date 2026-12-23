@@ -78,7 +78,7 @@ export default function LoopStrip({ photos, onOpen }: { photos: Photo[]; onOpen:
     box.current?.scrollTo({ left: leftFor(nearest() + dir), behavior: "smooth" });
   }
 
-  const arrow = "grid h-12 w-12 place-items-center rounded-full border-4 border-ink bg-paper text-xl font-extrabold leading-none text-ink";
+  const arrow = "grid h-11 w-11 place-items-center rounded-full bg-cream text-lg font-extrabold leading-none text-ink";
 
   return (
     <div>
@@ -104,7 +104,7 @@ export default function LoopStrip({ photos, onOpen }: { photos: Photo[]; onOpen:
       </div>
       <div className="mt-4 flex items-center justify-center gap-5">
         <button type="button" onClick={() => step(-1)} aria-label="Geser ke foto sebelumnya" className={arrow}>←</button>
-        <span className="w-20 text-center font-varsity text-2xl">{center + 1} / {n}</span>
+        <span className="w-16 text-center text-sm font-bold tabular-nums text-muted">{center + 1} / {n}</span>
         <button type="button" onClick={() => step(1)} aria-label="Geser ke foto berikutnya" className={arrow}>→</button>
       </div>
     </div>

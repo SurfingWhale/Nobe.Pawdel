@@ -63,7 +63,7 @@ export default async function EventsPage() {
             )}
           </ScrollBox>
         </div>
-        <div className="rounded-3xl border-4 border-ink bg-nobe p-6 lg:col-span-2">
+        <div className="rounded-3xl border border-ink/15 bg-nobe p-6 lg:col-span-2">
           <p className="mb-4 font-display text-2xl uppercase text-paper">Share jadwalnya</p>
           <ShareButtons url={url} text="Jadwal event NOBE Pawdel Club. Pilih sesi dan daftar di sini:" name="jadwal" banners={{ story: catalogImage(upcoming, today, "story"), feed: catalogImage(upcoming, today, "feed") }} />
         </div>

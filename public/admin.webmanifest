@@ -40,7 +40,17 @@
       ]
     },
     {
-      "name": "Tulis artikel & foto",
+      "name": "Drop foto",
+      "url": "/admin?buat=foto",
+      "icons": [
+        {
+          "src": "/icons/admin-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tulis cerita",
       "url": "/admin?buat=artikel",
       "icons": [
         {

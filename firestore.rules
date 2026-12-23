@@ -87,6 +87,30 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Susunan beranda: urutan, teks, foto kartu. Diatur dari tab Beranda.
+    match /settings/home {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['cards', 'intro', 'hidden', 'order', 'updatedAt'])
+        && request.resource.data.cards is list
+        && request.resource.data.cards.size() == 3
+        && request.resource.data.intro is string
+        && request.resource.data.intro.size() <= 240
+        && request.resource.data.hidden is list
+        && request.resource.data.hidden.size() <= 10
+        && request.resource.data.order is list
+        && request.resource.data.order.size() <= 10;
+    }
+
+    // Galeri foto beranda. Terpisah biar penulis juga bisa nge-drop foto.
+    match /settings/gallery {
+      allow read: if true;
+      allow create, update: if isEditor()
+        && request.resource.data.keys().hasOnly(['photos', 'updatedAt'])
+        && request.resource.data.photos is list
+        && request.resource.data.photos.size() <= 40;
+    }
+
     match /articles/{slug} {
       // Draft cuma kebaca tim. Query publik wajib pakai filter
       // published == true (lihat lib/firestoreRest.ts).

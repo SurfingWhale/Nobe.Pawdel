@@ -41,7 +41,7 @@ export default function InstallHint() {
   }
 
   return (
-    <aside className="mb-6 flex items-center gap-4 rounded-2xl border-4 border-ink bg-cream p-4">
+    <aside className="mb-6 flex items-center gap-4 rounded-2xl border border-ink/15 bg-cream p-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icons/admin-192.png" alt="" width={56} height={56} className="shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">

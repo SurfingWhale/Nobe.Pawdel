@@ -10,7 +10,7 @@ const LINKS = [
 
 export default function Nav() {
   return (
-    <header className="sticky top-0 z-50 border-b-4 border-ink bg-paper/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-ink/15 bg-paper/95 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="NOBE Pawdel Club, beranda">
           <Image
@@ -40,7 +40,7 @@ export default function Nav() {
           <li className="hidden sm:block">
             <Link
               href="/events"
-              className="ml-1 rounded-full border-2 border-ink bg-ball px-4 py-1.5 text-sm font-extrabold uppercase tracking-wide block-shadow-sm transition-transform hover:-translate-y-0.5"
+              className="ml-1 rounded-full border border-ink/20 bg-ball px-4 py-1.5 text-sm font-extrabold uppercase tracking-wide block-shadow-sm transition-transform hover:-translate-y-0.5"
             >
               Ikut Main
             </Link>

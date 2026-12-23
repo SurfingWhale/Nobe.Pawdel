@@ -19,7 +19,7 @@ export function Field({
 }
 
 export const inputCls =
-  "w-full rounded-xl border-2 border-ink bg-paper px-3 py-2 font-semibold focus:outline-none focus:ring-4 focus:ring-ball";
+  "w-full rounded-xl border border-ink/20 bg-paper px-3 py-2 font-semibold focus:outline-none focus:ring-4 focus:ring-ball";
 
 export function Btn({
   children,
@@ -35,7 +35,7 @@ export function Btn({
   return (
     <button
       {...rest}
-      className={`rounded-full border-4 border-ink px-5 py-2 text-sm font-extrabold uppercase tracking-wide block-shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 ${cls} ${rest.className ?? ""}`}
+      className={`min-h-10 rounded-full border border-ink/20 px-4 py-1.5 text-sm font-extrabold uppercase sm:px-5 sm:py-2 sm:block-shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 ${cls} ${rest.className ?? ""}`}
     >
       {children}
     </button>
@@ -44,9 +44,9 @@ export function Btn({
 
 export function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="rounded-3xl border-4 border-ink bg-cream p-4 sm:p-5">
+    <section className="rounded-3xl border border-ink/20 bg-cream p-3 sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="font-display text-2xl uppercase">{title}</h2>
+        <h2 className="font-display text-xl uppercase sm:text-2xl">{title}</h2>
         {action}
       </div>
       {children}

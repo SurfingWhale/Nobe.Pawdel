@@ -8,7 +8,7 @@ export default function NotFound() {
       <p className="mt-6 font-varsity text-6xl">404</p>
       <h1 className="mt-2 font-display text-3xl uppercase">Bolanya keluar lapangan</h1>
       <p className="mt-3 text-muted">Halaman yang kamu cari gak ada atau udah dipindah.</p>
-      <Link href="/" className="mt-8 rounded-full border-4 border-ink bg-ball px-6 py-3 font-extrabold uppercase block-shadow-sm">
+      <Link href="/" className="mt-8 rounded-full border border-ink/15 bg-ball px-6 py-3 font-extrabold uppercase block-shadow-sm">
         Balik ke beranda
       </Link>
     </section>

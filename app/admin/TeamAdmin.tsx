@@ -85,7 +85,7 @@ export default function TeamAdmin({ owner }: { owner: string }) {
   const candidates = people.filter((p) => p.email !== owner.toLowerCase() && !team.some((t) => t.email === p.email));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Panel title="Kasih role">
         <form
           onSubmit={(e) => {
@@ -100,7 +100,7 @@ export default function TeamAdmin({ owner }: { owner: string }) {
           <fieldset className="grid gap-2">
             <legend className="mb-2 font-extrabold uppercase">Role</legend>
             {(["editor", "admin"] as const).map((r) => (
-              <label key={r} className={`flex cursor-pointer gap-3 rounded-xl border-2 border-ink p-3 ${role === r ? "bg-ball" : "bg-paper"}`}>
+              <label key={r} className={`flex cursor-pointer gap-3 rounded-xl border border-ink/20 p-3 ${role === r ? "bg-ball" : "bg-paper"}`}>
                 <input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} className="mt-1 accent-ink" />
                 <span>
                   <span className="block font-extrabold">{ROLE_INFO[r].label}</span>
@@ -118,7 +118,7 @@ export default function TeamAdmin({ owner }: { owner: string }) {
             <ul className="space-y-2">
               {candidates.map((p) => (
                 <li key={p.email}>
-                  <button type="button" onClick={() => setEmail(p.email)} className={`w-full rounded-xl border-2 border-ink p-2 text-left ${email === p.email ? "bg-ball" : "bg-paper"}`}>
+                  <button type="button" onClick={() => setEmail(p.email)} className={`w-full rounded-xl border border-ink/20 p-2 text-left ${email === p.email ? "bg-ball" : "bg-paper"}`}>
                     <span className="block truncate font-bold">{p.name}</span>
                     <span className="block truncate text-xs text-muted">{p.email}</span>
                   </button>
@@ -134,12 +134,12 @@ export default function TeamAdmin({ owner }: { owner: string }) {
       <Panel title="Tim sekarang">
         <ScrollBox label="Daftar tim">
           <ul className="space-y-2">
-            <li className="rounded-xl border-2 border-ink bg-ball p-3">
+            <li className="rounded-xl border border-ink/20 bg-ball p-3">
               <p className="truncate font-bold">{owner}</p>
               <p className="text-sm">Owner (kamu)</p>
             </li>
             {team.map((t) => (
-              <li key={t.email} className="rounded-xl border-2 border-ink bg-paper p-3">
+              <li key={t.email} className="rounded-xl border border-ink/20 bg-paper p-3">
                 <p className="truncate font-bold">{t.email}</p>
                 <div className="mt-2 flex items-center justify-between gap-3">
                   <select aria-label={`Role ${t.email}`} className={inputCls} value={t.role} onChange={(e) => void save(t.email, e.target.value as Role)}>

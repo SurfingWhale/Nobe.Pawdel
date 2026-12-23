@@ -6,13 +6,22 @@ import { useEffect, useState } from "react";
 import { auth, authErrorMessage, db, firebaseEnabled, loginWithGoogle, logout } from "@/lib/firebase";
 import ArticlesAdmin from "./ArticlesAdmin";
 import EventsAdmin from "./EventsAdmin";
+import HomeAdmin from "./HomeAdmin";
 import InstallHint from "./InstallHint";
+import PhotosAdmin from "./PhotosAdmin";
 import TeamAdmin from "./TeamAdmin";
 import { Btn } from "./ui";
 
-type Tab = "events" | "articles" | "team";
+type Tab = "events" | "photos" | "articles" | "home" | "team";
 type Role = "owner" | "admin" | "editor";
-const TAB_LABEL: Record<Tab, string> = { events: "Event & flyer", articles: "Artikel", team: "Tim" };
+const TAB_LABEL: Record<Tab, string> = { events: "Event", photos: "Foto", articles: "Cerita", home: "Beranda", team: "Tim" };
+const TAB_NOTE: Record<Tab, string> = {
+  events: "Banner jadwal yang bakal main. Orang daftar dari sini.",
+  photos: "Drop foto aja, langsung masuk galeri beranda. Gak jadi artikel.",
+  articles: "Recap habis main: cerita, klasemen, dan fotonya.",
+  home: "Urutan dan isi halaman depan.",
+  team: "Siapa aja yang boleh masuk panel ini.",
+};
 const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", editor: "Penulis" };
 
 /** Dipanggil setelah adminCheck lolos, jadi minimal dia penulis. */
@@ -34,16 +43,20 @@ export default function AdminApp() {
   // Naik tiap "bikin baru" dipencet; form-nya ngosongin diri dan scroll ke atas.
   const [create, setCreate] = useState(0);
 
+  // Foto dari tombol "+ Foto", nunggu diambil tab Foto.
+  const [dropped, setDropped] = useState<File[]>([]);
+
   function startCreate(t: "events" | "articles") {
     setTab(t);
     setCreate((n) => n + 1);
   }
 
-  // Shortcut dari ikon aplikasi: /admin?buat=event atau ?buat=artikel
+  // Shortcut dari ikon aplikasi: /admin?buat=event, ?buat=foto, atau ?buat=artikel
   useEffect(() => {
     const want = new URLSearchParams(window.location.search).get("buat");
-    if (want !== "event" && want !== "artikel") return;
-    startCreate(want === "event" ? "events" : "articles");
+    if (want === "foto") setTab("photos");
+    else if (want === "event" || want === "artikel") startCreate(want === "event" ? "events" : "articles");
+    else return;
     window.history.replaceState(null, "", "/admin");
   }, []);
 
@@ -58,7 +71,7 @@ export default function AdminApp() {
         await getDocsFromServer(query(collection(db!, "adminCheck"), limit(1)));
         const r = await findRole(u);
         setRole(r);
-        if (r === "editor") setTab("articles");
+        if (r === "editor") setTab((t) => (t === "articles" ? t : "photos"));
         setGate("admin");
       } catch (e) {
         const code = (e as { code?: string })?.code ?? "";
@@ -90,7 +103,7 @@ export default function AdminApp() {
       <Shell>
         <p className="eyebrow text-nobe">Panel club</p>
         <h1 className="mt-2 font-display text-5xl uppercase">Admin</h1>
-        <p className="mt-3 text-muted">Masuk pakai akun Google admin buat upload flyer dan nulis artikel.</p>
+        <p className="mt-3 text-muted">Masuk pakai akun Google admin buat upload flyer, foto, dan cerita.</p>
         <Btn
           className="mt-6"
           onClick={async () => {
@@ -135,14 +148,14 @@ export default function AdminApp() {
     );
   }
 
-  const tabs: Tab[] = role === "owner" ? ["events", "articles", "team"] : role === "admin" ? ["events", "articles"] : ["articles"];
+  const tabs: Tab[] = role === "owner" ? ["events", "photos", "articles", "home", "team"] : role === "admin" ? ["events", "photos", "articles", "home"] : ["photos", "articles"];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-4 sm:mb-6">
         <div>
           <p className="eyebrow text-nobe">{ROLE_LABEL[role]}</p>
-          <h1 className="font-display text-4xl uppercase leading-none">Admin</h1>
+          <h1 className="font-display text-3xl uppercase leading-none sm:text-4xl">Admin</h1>
         </div>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-muted sm:inline">{user?.email}</span>
@@ -150,15 +163,28 @@ export default function AdminApp() {
         </div>
       </div>
       <InstallHint />
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        {role !== "editor" ? <button type="button" onClick={() => startCreate("events")} className="rounded-2xl border-4 border-ink bg-ball p-4 text-left font-display text-lg uppercase leading-tight block-shadow-sm">
-          + Bikin event
+      <div className="mb-4 flex gap-2 sm:mb-6 sm:gap-3">
+        {role !== "editor" ? <button type="button" onClick={() => startCreate("events")} className="min-h-11 flex-1 rounded-full border border-ink/20 bg-ball px-3 text-sm font-extrabold sm:px-5">
+          + Event
         </button> : null}
-        <button type="button" onClick={() => startCreate("articles")} className="rounded-2xl border-4 border-ink bg-nobe p-4 text-left font-display text-lg uppercase leading-tight text-paper block-shadow-sm">
-          + Artikel & foto
+        <label className="grid min-h-11 flex-1 cursor-pointer place-items-center rounded-full border border-ink/20 bg-paper px-3 text-sm font-extrabold focus-within:ring-4 focus-within:ring-nobe sm:px-5">
+          + Foto
+          <input
+            type="file" accept="image/*" multiple className="sr-only"
+            onChange={(e) => {
+              const files = [...(e.target.files ?? [])];
+              e.target.value = "";
+              if (!files.length) return;
+              setDropped(files);
+              setTab("photos");
+            }}
+          />
+        </label>
+        <button type="button" onClick={() => startCreate("articles")} className="min-h-11 flex-1 rounded-full border border-ink/20 bg-nobe px-3 text-sm font-extrabold text-paper sm:px-5">
+          + Cerita
         </button>
       </div>
-      <div role="tablist" className="mb-6 inline-flex rounded-full border-4 border-ink bg-paper p-1">
+      <div role="tablist" className="mb-2 flex rounded-full border border-ink/20 bg-paper p-1 sm:inline-flex">
         {tabs.map((t) => (
           <button
             key={t}
@@ -168,14 +194,19 @@ export default function AdminApp() {
               setTab(t);
               setCreate(0);
             }}
-            className={`rounded-full px-4 py-2 text-sm font-extrabold uppercase sm:px-5 ${tab === t ? "bg-nobe text-paper" : ""}`}
+            className={`rounded-full min-h-10 flex-1 px-1 text-xs font-extrabold sm:flex-none sm:px-5 sm:text-sm ${tab === t ? "bg-nobe text-paper" : ""}`}
           >
             {TAB_LABEL[t]}
           </button>
         ))}
       </div>
-      {tab === "team" && role === "owner" ? (
+      <p className="mb-4 text-sm text-muted sm:mb-6">{TAB_NOTE[tab]}</p>
+      {tab === "photos" ? (
+        <PhotosAdmin dropped={dropped} onTaken={() => setDropped([])} />
+      ) : tab === "team" && role === "owner" ? (
         <TeamAdmin owner={user?.email ?? ""} />
+      ) : tab === "home" && role !== "editor" ? (
+        <HomeAdmin />
       ) : tab === "events" && role !== "editor" ? (
         <EventsAdmin create={create} />
       ) : (

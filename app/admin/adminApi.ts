@@ -1,7 +1,9 @@
 "use client";
 
-import { collection, deleteDoc, doc, setDoc, type Firestore } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, type Firestore } from "firebase/firestore";
 import { auth } from "@/lib/firebase";
+import { parseGallery, parseHomeSettings } from "@/lib/homeSettings";
+import { bodyMediaIds } from "@/lib/markdown";
 import { prepareImage, preparePhoto } from "@/lib/imagePrep";
 
 /** Simpen satu gambar jadi dua dokumen media (full + og). Balikin ID-nya. */
@@ -29,6 +31,27 @@ export async function deleteMedia(db: Firestore, ids: string[]) {
   await Promise.all(
     ids.filter(Boolean).map((id) => deleteDoc(doc(db, "media", id)).catch((e) => console.warn("[media] hapus", id, e))),
   );
+}
+
+/** Hapus foto yang udah gak dipakai di mana pun: galeri, kartu beranda, atau cerita (termasuk draft). */
+export async function deleteUnused(db: Firestore, ids: string[]) {
+  if (!ids.length) return;
+  try {
+    const [home, gallery, articles] = await Promise.all([
+      getDoc(doc(db, "settings", "home")),
+      getDoc(doc(db, "settings", "gallery")),
+      getDocs(collection(db, "articles")),
+    ]);
+    const used = new Set([
+      ...parseHomeSettings(home.data()).cards,
+      ...(parseGallery(gallery.data()) ?? []),
+      ...articles.docs.flatMap((d) => [d.data().coverId, d.data().ogId, ...bodyMediaIds(String(d.data().body ?? ""))]),
+    ]);
+    await deleteMedia(db, ids.filter((id) => !used.has(id)));
+  } catch (e) {
+    // Gak bisa mastiin = jangan hapus. Paling cuma nyisain foto nganggur.
+    console.warn("[media] lewatin hapus:", e);
+  }
 }
 
 /** Minta halaman publik dibikin ulang sekarang. Gagal pun gak apa-apa: ISR 60 detik tetap jalan. */

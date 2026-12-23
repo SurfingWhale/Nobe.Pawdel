@@ -61,7 +61,7 @@ export default async function EventPage({ params }: Props) {
     <article>
       <CatIntro />
       {/* Banner: flyer diblur jadi latar, flyer aslinya tampil utuh di depan */}
-      <section className="relative overflow-hidden border-b-4 border-ink bg-nobe-ink">
+      <section className="relative overflow-hidden border-b border-ink/15 bg-nobe-ink">
         {ev.flyerId ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -81,10 +81,10 @@ export default async function EventPage({ params }: Props) {
                 alt={`Flyer ${ev.title}`}
                 width={ev.flyerW || undefined}
                 height={ev.flyerH || undefined}
-                className="max-h-[36rem] w-full rounded-2xl border-4 border-ink bg-paper object-contain block-shadow"
+                className="max-h-[36rem] w-full rounded-2xl border border-ink/15 bg-paper object-contain block-shadow"
               />
             ) : (
-              <div className="grid aspect-[4/5] place-items-center rounded-2xl border-4 border-ink bg-nobe text-paper"><Wordmark className="h-auto w-3/4" /></div>
+              <div className="grid aspect-[4/5] place-items-center rounded-2xl border border-ink/15 bg-nobe text-paper"><Wordmark className="h-auto w-3/4" /></div>
             )}
           </div>
           <div className="text-paper">
@@ -116,7 +116,7 @@ export default async function EventPage({ params }: Props) {
       <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl uppercase">Event lainnya <span className="text-nobe">({others.length})</span></h2>
-          <Link href="/events" className="rounded-full border-4 border-ink bg-ball px-5 py-2 text-sm font-extrabold uppercase block-shadow-sm">Buka katalog event →</Link>
+          <Link href="/events" className="rounded-full border border-ink/15 bg-ball px-5 py-2 text-sm font-extrabold uppercase block-shadow-sm">Buka katalog event →</Link>
         </div>
         {others.length ? (
           <ScrollBox label="Event lainnya">

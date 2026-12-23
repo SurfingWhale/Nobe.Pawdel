@@ -59,7 +59,7 @@ export default function ShareButtons({
           href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border-4 border-ink bg-[#25d366] px-5 py-3 font-extrabold uppercase tracking-wide text-ink block-shadow-sm transition-transform hover:-translate-y-0.5"
+          className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-[#25d366] px-5 py-3 font-extrabold uppercase tracking-wide text-ink block-shadow-sm transition-transform hover:-translate-y-0.5"
         >
           <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden fill="currentColor">
             <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z" />
@@ -70,13 +70,13 @@ export default function ShareButtons({
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="rounded-full border-4 border-ink bg-ball px-5 py-3 font-extrabold uppercase tracking-wide text-ink block-shadow-sm transition-transform hover:-translate-y-0.5"
+          className="rounded-full border border-ink/15 bg-ball px-5 py-3 font-extrabold uppercase tracking-wide text-ink block-shadow-sm transition-transform hover:-translate-y-0.5"
         >
           Banner Story & Feed
         </button>
       </div>
       {open ? (
-        <div className="grid max-w-md grid-cols-2 gap-3 rounded-2xl border-4 border-ink bg-paper p-3 text-ink">
+        <div className="grid max-w-md grid-cols-2 gap-3 rounded-2xl border border-ink/15 bg-paper p-3 text-ink">
           {list.map((b) => <BannerItem key={b.key} banner={b} fileName={`nobe-${name}-${b.key}.jpg`} />)}
         </div>
       ) : null}
@@ -119,12 +119,12 @@ function BannerItem({ banner, fileName }: { banner: Banner; fileName: string }) 
   }, [banner.src, fileName]);
 
   const canShare = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
-  const btn = "block w-full rounded-full border-2 border-ink px-2 py-1.5 text-center text-xs font-extrabold uppercase";
+  const btn = "block w-full rounded-full border border-ink/20 px-2 py-1.5 text-center text-xs font-extrabold uppercase";
 
   return (
     <div className="space-y-2">
       <p className="text-xs font-extrabold uppercase">{banner.label}</p>
-      <div className="relative grid h-52 place-items-center overflow-hidden rounded-xl border-2 border-ink bg-cream">
+      <div className="relative grid h-52 place-items-center overflow-hidden rounded-xl border border-ink/20 bg-cream">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt={`Banner ${banner.label}`} className="absolute inset-0 h-full w-full object-contain" />

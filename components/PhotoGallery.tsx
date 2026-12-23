@@ -44,7 +44,7 @@ export default function PhotoGallery({ photos, strip = false }: { photos: Photo[
   }
 
   const close = () => dialog.current?.close();
-  const round = "grid h-12 w-12 place-items-center rounded-full border-4 border-ink bg-ball text-xl font-extrabold leading-none text-ink disabled:opacity-30";
+  const round = "grid h-12 w-12 place-items-center rounded-full border border-ink/15 bg-ball text-xl font-extrabold leading-none text-ink disabled:opacity-30";
 
   return (
     <>

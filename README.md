@@ -11,8 +11,13 @@ https://nobepawdel.vercel.app (Vercel deploy otomatis dari `main`).
 - **Daftar peserta pakai Google.** Pengunjung login Google di halaman event,
   isi nama (dan WA opsional), langsung masuk daftar. Daftar nama tampil publik;
   email + WA cuma kebaca admin.
-- **Artikel.** Tulis di `/admin` (markdown ringan: `## judul`, `**tebal**`,
-  `- poin`, `> kutipan`, `[teks](https://link)`), bisa draft atau tayang.
+- **Foto.** Tab Foto di `/admin`: pilih foto, langsung tayang di galeri
+  beranda. Gak jadi artikel. Disimpen di `settings/gallery`.
+- **Cerita (artikel).** Tab Cerita: "Recap event" nyusun cerita dari data event,
+  klasemen, dan jawaban singkat; "Tulis bebas" buat markdown ringan (`## judul`,
+  `**tebal**`, dst.). Selalu bisa dibaca dan diedit sebelum tayang.
+- **Beranda.** Tab Beranda: urutan section, yang disembunyiin, teks pembuka, dan
+  foto kartu club. Disimpen di `settings/home`.
 - Semua daftar (event, artikel, peserta) ada di kotak tinggi tetap yang scroll
   di dalam — halaman gak pernah memanjang tanpa ujung.
 

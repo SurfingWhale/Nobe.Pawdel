@@ -98,9 +98,9 @@ export default function LoginRacket() {
         type="button"
         onClick={open}
         aria-label={user ? "Akun kamu" : "Masuk dan ikut main"}
-        className="login-racket fixed right-4 z-40 flex items-center gap-2 rounded-full border-4 border-ink bg-ball py-1.5 pl-2 pr-4 font-display text-sm uppercase text-ink block-shadow-sm transition-transform hover:-translate-y-1"
+        className="login-racket fixed right-4 z-40 flex items-center gap-1.5 rounded-full border border-ink/15 bg-ball py-1 pl-1.5 pr-3 text-xs font-extrabold text-ink block-shadow-sm sm:pr-4 sm:text-sm transition-transform hover:-translate-y-1"
       >
-        <Racket className="h-10 w-10" />
+        <Racket className="h-8 w-8 sm:h-10 sm:w-10" />
         {!ready ? "Ikut main" : user ? `Hai, ${(first ?? "kamu").slice(0, 12)}` : "Masuk"}
       </button>
 
@@ -108,11 +108,11 @@ export default function LoginRacket() {
         ref={dialog}
         aria-labelledby="login-title"
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="login-pop m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border-4 border-ink bg-paper p-0 text-ink"
+        className="login-pop m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-ink/15 bg-paper p-0 text-ink"
       >
         <div className="relative p-6 text-center">
           <button type="button" onClick={close} aria-label="Tutup" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-2xl font-bold">×</button>
-          <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border-4 border-ink bg-ball">
+          <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border border-ink/15 bg-ball">
             <Racket className="login-swing h-16 w-16" />
           </div>
           <h2 id="login-title" className="mt-4 font-display text-3xl uppercase leading-none">
@@ -123,8 +123,8 @@ export default function LoginRacket() {
           </p>
 
           {next && d ? (
-            <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-ink bg-cream p-3 text-left">
-              <div className="shrink-0 rounded-xl border-2 border-ink bg-ball px-3 py-2 text-center leading-none">
+            <div className="mt-5 flex items-center gap-3 rounded-2xl border border-ink/20 bg-cream p-3 text-left">
+              <div className="shrink-0 rounded-xl border border-ink/20 bg-ball px-3 py-2 text-center leading-none">
                 <span className="block font-varsity text-2xl">{d.day}</span>
                 <span className="text-[0.65rem] font-extrabold">{d.month}</span>
               </div>
@@ -140,12 +140,12 @@ export default function LoginRacket() {
               <Link
                 href={next ? `/events/${next.slug}#ikut` : "/events"}
                 onClick={close}
-                className="mt-5 block rounded-full border-4 border-ink bg-nobe px-5 py-3 font-extrabold uppercase text-paper block-shadow-sm"
+                className="mt-5 block rounded-full border border-ink/15 bg-nobe px-5 py-3 font-extrabold uppercase text-paper block-shadow-sm"
               >
                 {next ? "Ikut event ini →" : "Lihat semua event →"}
               </Link>
               {staff ? (
-                <Link href="/admin" onClick={close} className="mt-3 block rounded-full border-4 border-ink bg-ball px-5 py-3 font-extrabold uppercase">Panel admin</Link>
+                <Link href="/admin" onClick={close} className="mt-3 block rounded-full border border-ink/15 bg-ball px-5 py-3 font-extrabold uppercase">Panel admin</Link>
               ) : null}
               <button type="button" onClick={() => void fb.logout()} className="mt-4 p-2 text-sm font-bold text-muted underline">Keluar</button>
             </>
@@ -153,7 +153,7 @@ export default function LoginRacket() {
             <button
               type="button"
               onClick={login}
-              className="mt-5 flex w-full items-center justify-center gap-3 rounded-full border-4 border-ink bg-paper px-5 py-3 font-extrabold uppercase block-shadow-sm"
+              className="mt-5 flex w-full items-center justify-center gap-3 rounded-full border border-ink/15 bg-paper px-5 py-3 font-extrabold uppercase block-shadow-sm"
             >
               <GoogleIcon /> Masuk pakai Google
             </button>

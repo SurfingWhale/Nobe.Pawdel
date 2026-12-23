@@ -156,7 +156,7 @@ export default function JoinPanel({
   }
 
   return (
-    <aside id="ikut" className="scroll-mt-24 rounded-3xl border-4 border-ink bg-cream p-5 block-shadow sm:p-6" aria-labelledby="join-title">
+    <aside id="ikut" className="scroll-mt-24 rounded-3xl border border-ink/15 bg-cream p-5 block-shadow sm:p-6" aria-labelledby="join-title">
       <div className="flex items-end justify-between gap-3">
         <div>
           <p className="eyebrow text-nobe">Pendaftaran</p>
@@ -191,16 +191,16 @@ export default function JoinPanel({
           <button
             type="button"
             onClick={login}
-            className="flex w-full items-center justify-center gap-3 rounded-full border-4 border-ink bg-paper px-5 py-3 font-extrabold uppercase tracking-wide block-shadow-sm transition-transform hover:-translate-y-0.5"
+            className="flex w-full items-center justify-center gap-3 rounded-full border border-ink/15 bg-paper px-5 py-3 font-extrabold uppercase tracking-wide block-shadow-sm transition-transform hover:-translate-y-0.5"
           >
             <GoogleIcon /> Daftar pakai Google
           </button>
         ) : (
           <form onSubmit={join} className="space-y-3">
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-paper p-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-ink/20 bg-paper p-3">
               {user.photoURL ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-full border-2 border-ink object-cover" />
+                <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-12 w-12 shrink-0 rounded-full border border-ink/20 object-cover" />
               ) : null}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-extrabold">{user.displayName}</p>
@@ -216,13 +216,13 @@ export default function JoinPanel({
                 inputMode="tel"
                 maxLength={20}
                 placeholder="08xxxxxxxxxx"
-                className="mt-1 w-full rounded-xl border-2 border-ink bg-paper px-3 py-2 font-semibold"
+                className="mt-1 w-full rounded-xl border border-ink/20 bg-paper px-3 py-2 font-semibold"
               />
             </label>
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-full border-4 border-ink bg-nobe px-5 py-3 font-extrabold uppercase tracking-wide text-paper block-shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+              className="w-full rounded-full border border-ink/15 bg-nobe px-5 py-3 font-extrabold uppercase tracking-wide text-paper block-shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60"
             >
               {busy ? "Mendaftar…" : "Gabung event ini"}
             </button>
@@ -246,9 +246,9 @@ export default function JoinPanel({
                 <span className="w-7 text-right font-varsity text-lg text-muted">{i + 1}</span>
                 {p.photoURL ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full border-2 border-ink object-cover" />
+                  <img src={p.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full border border-ink/20 object-cover" />
                 ) : (
-                  <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-ink bg-nobe text-xs font-bold text-paper">
+                  <span className="grid h-8 w-8 place-items-center rounded-full border border-ink/20 bg-nobe text-xs font-bold text-paper">
                     {p.name.slice(0, 1).toUpperCase()}
                   </span>
                 )}
@@ -267,7 +267,7 @@ export default function JoinPanel({
 
 function Note({ children, tone = "info" }: { children: React.ReactNode; tone?: "info" | "ok" }) {
   return (
-    <p className={`rounded-2xl border-2 border-ink px-4 py-3 font-bold ${tone === "ok" ? "bg-nobe text-paper" : "bg-paper"}`}>
+    <p className={`rounded-2xl border border-ink/20 px-4 py-3 font-bold ${tone === "ok" ? "bg-nobe text-paper" : "bg-paper"}`}>
       {children}
     </p>
   );

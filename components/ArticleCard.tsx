@@ -7,9 +7,9 @@ export default function ArticleCard({ article }: { article: Article }) {
   return (
     <Link
       href={`/articles/${article.slug}`}
-      className="group grid grid-cols-[7rem_1fr] gap-4 rounded-2xl border-4 border-ink bg-paper p-3 transition-transform hover:-translate-y-0.5 sm:grid-cols-[10rem_1fr]"
+      className="group grid grid-cols-[7rem_1fr] gap-4 rounded-2xl border border-ink/15 bg-paper p-3 transition-transform hover:-translate-y-0.5 sm:grid-cols-[10rem_1fr]"
     >
-      <div className="aspect-[4/3] overflow-hidden rounded-xl border-2 border-ink bg-cream">
+      <div className="aspect-[4/3] overflow-hidden rounded-xl border border-ink/20 bg-cream">
         {article.coverId ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

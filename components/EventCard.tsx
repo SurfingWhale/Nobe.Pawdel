@@ -9,9 +9,9 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
   return (
     <Link
       href={`/events/${event.slug}`}
-      className={`group grid grid-cols-[6.5rem_1fr] gap-4 rounded-2xl border-4 border-ink bg-paper p-3 transition-transform hover:-translate-y-0.5 sm:grid-cols-[8rem_1fr] ${past ? "opacity-70" : ""}`}
+      className={`group grid grid-cols-[6.5rem_1fr] gap-4 rounded-2xl border border-ink/15 bg-paper p-3 transition-transform hover:-translate-y-0.5 sm:grid-cols-[8rem_1fr] ${past ? "opacity-70" : ""}`}
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl border-2 border-ink bg-nobe">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-ink/20 bg-nobe">
         {event.flyerId ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -26,7 +26,7 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
       </div>
       <div className="flex min-w-0 flex-col">
         <div className="flex items-start gap-3">
-          <div className="shrink-0 rounded-lg border-2 border-ink bg-ball px-2 py-1 text-center leading-none">
+          <div className="shrink-0 rounded-lg border border-ink/20 bg-ball px-2 py-1 text-center leading-none">
             <div className="font-varsity text-2xl">{d.day}</div>
             <div className="text-[0.6rem] font-extrabold tracking-widest">{d.month}</div>
           </div>
