@@ -4,9 +4,20 @@ import type { User } from "firebase/auth";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import Sticker from "@/components/Sticker";
 import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 
 type Fb = typeof import("@/lib/firebase");
+/** Stiker muncul sendiri sekali, terus diem 3 hari. */
+const SNOOZE_KEY = "nobe-stiker";
+const SNOOZE_MS = 3 * 86_400_000;
+const asleep = () => {
+  try {
+    return Date.now() - Number(localStorage.getItem(SNOOZE_KEY)) < SNOOZE_MS;
+  } catch {
+    return true; // penyimpanan diblokir: mending gak muncul daripada muncul terus
+  }
+};
 type NextEvent = { slug: string; title: string; date: string; time: string; location: string };
 
 /**
@@ -62,11 +73,32 @@ export default function LoginRacket() {
   // Pindah halaman = pop-up ketutup.
   useEffect(() => dialog.current?.close(), [path]);
 
+  // Belum login: stikernya nongol sendiri di beranda & daftar event. Halaman
+  // satu event dilewat, di sana udah ada form daftarnya.
+  const [mayGreet, setMayGreet] = useState(false);
+  useEffect(() => setMayGreet(path === "/" || path === "/events" || path.startsWith("/articles")), [path]);
+  useEffect(() => {
+    if (!mayGreet || !fb || !ready || user || asleep()) return;
+    const t = window.setTimeout(() => {
+      if (!document.querySelector("dialog[open]") && !document.hidden) void open();
+    }, 2500);
+    return () => window.clearTimeout(t);
+  }, [mayGreet, fb, ready, user]);
+
   if (hidden || !fb) return null;
+
+  function snooze() {
+    try {
+      localStorage.setItem(SNOOZE_KEY, String(Date.now()));
+    } catch {
+      /* gak apa-apa */
+    }
+  }
 
   async function open() {
     setMsg(null);
     dialog.current?.showModal();
+    snooze();
     if (!fb?.db) return;
     try {
       const f = await import("firebase/firestore");
@@ -90,6 +122,7 @@ export default function LoginRacket() {
 
   const close = () => dialog.current?.close();
   const d = next ? dateParts(next.date) : null;
+  const when = next ? [countdownLabel(next.date, next.time, todayJakarta()), next.time, next.location].filter(Boolean).join(", ") : "";
   const first = user?.displayName?.split(" ")[0];
 
   return (
@@ -108,58 +141,55 @@ export default function LoginRacket() {
         ref={dialog}
         aria-labelledby="login-title"
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="login-pop m-auto w-[min(24rem,calc(100vw-2rem))] rounded-3xl border border-ink/15 bg-paper p-0 text-ink"
+        className={`login-pop m-auto p-0 text-ink ${user ? "w-[min(24rem,calc(100vw-2rem))] rounded-3xl bg-paper" : "w-[min(23rem,calc(100vw-1.5rem))] overflow-visible bg-transparent"}`}
       >
-        <div className="relative p-6 text-center">
-          <button type="button" onClick={close} aria-label="Tutup" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-2xl font-bold">×</button>
-          <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border border-ink/15 bg-ball">
-            <Racket className="login-swing h-16 w-16" />
+        {user ? (
+          <div className="relative p-6 text-center">
+            <button type="button" onClick={close} aria-label="Tutup" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full text-2xl font-bold">×</button>
+            <h2 id="login-title" className="mt-4 font-display text-3xl leading-none">Hai, {first ?? "kamu"}!</h2>
+            <p className="mt-2 text-sm text-muted">{user.email}</p>
+            {next && d ? (
+              <div className="mt-5 flex items-center gap-3 rounded-2xl bg-cream p-3 text-left">
+                <div className="shrink-0 rounded-xl bg-ball px-3 py-2 text-center leading-none">
+                  <span className="block font-varsity text-2xl">{d.day}</span>
+                  <span className="text-[0.65rem] font-extrabold">{d.month}</span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-nobe-deep">{when}</p>
+                  <p className="line-clamp-2 break-words font-bold leading-tight">{next.title}</p>
+                </div>
+              </div>
+            ) : null}
+            <Link href={next ? `/events/${next.slug}#ikut` : "/events"} onClick={close} className="mt-5 block rounded-full bg-nobe px-5 py-3 font-bold text-paper">
+              {next ? "Ikut event ini" : "Lihat semua event"}
+            </Link>
+            {staff ? <Link href="/admin" onClick={close} className="mt-3 block rounded-full bg-ball px-5 py-3 font-bold">Panel admin</Link> : null}
+            <button type="button" onClick={() => void fb.logout()} className="mt-4 p-2 text-sm font-bold text-muted underline">Keluar</button>
           </div>
-          <h2 id="login-title" className="mt-4 font-display text-3xl uppercase leading-none">
-            {user ? `Hai, ${first ?? "kamu"}!` : "Yuk, ikut main"}
-          </h2>
-          <p className="mt-2 text-sm font-semibold text-muted">
-            {user ? user.email : "Masuk dulu pakai Google, terus tinggal pilih event. Nama dan foto kamu otomatis keisi."}
-          </p>
-
-          {next && d ? (
-            <div className="mt-5 flex items-center gap-3 rounded-2xl border border-ink/20 bg-cream p-3 text-left">
-              <div className="shrink-0 rounded-xl border border-ink/20 bg-ball px-3 py-2 text-center leading-none">
-                <span className="block font-varsity text-2xl">{d.day}</span>
-                <span className="text-[0.65rem] font-extrabold">{d.month}</span>
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-extrabold text-nobe-deep">{countdownLabel(next.date, next.time, todayJakarta())}{next.time ? `, ${next.time}` : ""}</p>
-                <p className="line-clamp-2 break-words font-extrabold leading-tight">{next.title}</p>
-              </div>
-            </div>
-          ) : null}
-
-          {user ? (
-            <>
-              <Link
-                href={next ? `/events/${next.slug}#ikut` : "/events"}
-                onClick={close}
-                className="mt-5 block rounded-full border border-ink/15 bg-nobe px-5 py-3 font-extrabold uppercase text-paper block-shadow-sm"
-              >
-                {next ? "Ikut event ini →" : "Lihat semua event →"}
-              </Link>
-              {staff ? (
-                <Link href="/admin" onClick={close} className="mt-3 block rounded-full border border-ink/15 bg-ball px-5 py-3 font-extrabold uppercase">Panel admin</Link>
+        ) : (
+          <div className="relative">
+            <h2 id="login-title" className="sr-only">Yuk main! Masuk dulu</h2>
+            <button type="button" onClick={close} aria-label="Tutup" className="absolute -top-2 right-2 z-20 grid h-11 w-11 place-items-center rounded-full bg-paper text-2xl font-bold">×</button>
+            {/* Seluruh stiker = satu tombol, tap di mana aja langsung ke Google. */}
+            <button type="button" onClick={login} aria-label="Masuk pakai Google" className="sticker block w-full text-center">
+              <span className="mx-auto -mb-10 block w-[62%] -rotate-3 rounded-3xl border-8 border-paper bg-nobe px-3 pb-12 pt-3 text-paper">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/nobe-cat.svg" alt="" className="mx-auto h-32 w-auto" />
+              </span>
+              <Sticker className="relative block w-full" />
+              {next ? (
+                <span className="relative -mt-14 mx-auto block w-fit max-w-[84%] rotate-2 rounded-2xl bg-ball px-4 py-2 leading-tight">
+                  <span className="block text-xs font-bold">{when}</span>
+                  <span className="line-clamp-1 text-sm font-extrabold">{next.title}</span>
+                </span>
               ) : null}
-              <button type="button" onClick={() => void fb.logout()} className="mt-4 p-2 text-sm font-bold text-muted underline">Keluar</button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={login}
-              className="mt-5 flex w-full items-center justify-center gap-3 rounded-full border border-ink/15 bg-paper px-5 py-3 font-extrabold uppercase block-shadow-sm"
-            >
-              <GoogleIcon /> Masuk pakai Google
+              <span className={`sticker-tap relative mx-auto flex w-fit items-center gap-2.5 rounded-full bg-paper px-6 py-3 font-extrabold ring-4 ring-ball ${next ? "mt-4" : "-mt-8"}`}>
+                <GoogleIcon /> Masuk pakai Google
+              </span>
             </button>
-          )}
-          {msg ? <p role="status" className="mt-3 text-sm font-bold text-red-700">{msg}</p> : null}
-        </div>
+          </div>
+        )}
+        {msg ? <p role="status" className="mx-auto mt-3 w-fit rounded-full bg-paper px-4 py-2 text-center text-sm font-bold text-red-700">{msg}</p> : null}
       </dialog>
     </>
   );

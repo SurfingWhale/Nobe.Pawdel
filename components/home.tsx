@@ -40,7 +40,7 @@ function Joined({ people, quota }: { people: { name: string; photo: string }[]; 
   );
 }
 
-/** Event terdekat: flyer, info ringkas, siapa yang ikut, satu tombol. */
+/** Event terdekat (flyernya di banner atas): info ringkas, siapa yang ikut, satu tombol. */
 export function NextMatch({ event, label, joined }: { event: ClubEvent | null; label: string; joined: { name: string; photo: string }[] }) {
   if (!event) {
     return (
@@ -53,28 +53,20 @@ export function NextMatch({ event, label, joined }: { event: ClubEvent | null; l
   const d = dateParts(event.date);
   return (
     <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-16" aria-labelledby="next-title">
-      <Link href={`/events/${event.slug}`} className="group grid gap-5 md:grid-cols-[22rem_1fr] md:items-center md:gap-12">
-        <div className="relative aspect-[5/4] overflow-hidden rounded-3xl bg-nobe md:aspect-[4/5]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={event.flyerId ? mediaUrl(event.flyerId) : "/brand/nobe-mascot.png"}
-            alt={event.flyerId ? `Flyer ${event.title}` : ""}
-            className={`absolute inset-0 h-full w-full ${event.flyerId ? "object-cover object-[50%_8%]" : "object-contain p-8"}`}
-          />
-          <span className="absolute left-3 top-3 rounded-full bg-ball px-3 py-1.5 text-sm font-bold">{label}</span>
-        </div>
+      <Link href={`/events/${event.slug}`} className="group grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
         <div className="min-w-0">
-          <h2 id="next-title" className="break-words font-display text-2xl leading-tight sm:text-5xl">{event.title}</h2>
+          <p className="font-bold text-nobe-deep">{label}</p>
+          <h2 id="next-title" className="mt-1 break-words font-display text-2xl leading-tight sm:text-5xl">{event.title}</h2>
           <p className="mt-2 text-muted sm:text-lg">
             {d.weekday}, {Number(d.day)} {d.month.charAt(0) + d.month.slice(1).toLowerCase()}{event.time ? `, ${event.time}` : ""}
             <br />
             {event.location || "Lokasi menyusul"}
           </p>
           <div className="mt-4"><Joined people={joined} quota={event.quota} /></div>
-          <span className="mt-5 grid min-h-12 place-items-center rounded-full bg-nobe px-8 font-bold text-paper group-hover:bg-nobe-deep md:inline-grid">
-            {event.status === "open" ? "Ikut main" : "Lihat detail"}
-          </span>
         </div>
+        <span className="grid min-h-12 place-items-center rounded-full bg-nobe px-10 font-bold text-paper group-hover:bg-nobe-deep">
+          {event.status === "open" ? "Ikut main" : "Lihat detail"}
+        </span>
       </Link>
     </section>
   );

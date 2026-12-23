@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import BannerStrip, { type Banner } from "@/components/BannerStrip";
 import ClubTee from "@/components/ClubTee";
 import { FlyerCard, NextMatch, Podium, SectionHead, StoryCard } from "@/components/home";
 import PhotoGallery from "@/components/PhotoGallery";
 import Wordmark from "@/components/Wordmark";
 import { fetchDoc, listArticles, listEvents, listJoined, splitEvents } from "@/lib/firestoreRest";
-import { countdownLabel, todayJakarta } from "@/lib/format";
+import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 import { DEFAULT_INTRO, parseGallery, parseHomeSettings, resolveHomePhotos, type HomeSection } from "@/lib/homeSettings";
 import { bodyMediaIds } from "@/lib/markdown";
 import { mediaUrl } from "@/lib/media";
@@ -46,11 +47,35 @@ export default async function Home() {
 
   const joined = next ? await listJoined(next.slug) : [];
 
+  // Banner atas dirakit otomatis: jadwal, cerita terbaru, galeri, ajakan main.
+  const story = articles[0];
+  const storyTop = story ? readStandings(story.body)[0]?.name : "";
+  const banners: Banner[] = [
+    ...upcoming.slice(0, 4).filter((e) => e.flyerId).map((e): Banner => ({
+      href: `/events/${e.slug}`,
+      chip: countdownLabel(e.date, e.time, today),
+      title: e.title,
+      meta: [dateParts(e.date).weekday, e.time, e.location].filter(Boolean).join(", "),
+      img: mediaUrl(e.ogId || e.flyerId),
+      look: "flyer",
+    })),
+    ...(story?.coverId ? [{
+      href: `/articles/${story.slug}`,
+      chip: "Cerita baru",
+      title: story.title,
+      meta: storyTop ? `Juaranya ${storyTop}. Baca ceritanya` : "Baca ceritanya",
+      img: mediaUrl(story.ogId || story.coverId),
+      look: "flyer",
+    } satisfies Banner] : []),
+    ...(show("gallery") && photos.length >= 3 ? [{ href: "/#foto", chip: "Galeri", title: "Muka-muka NOBE", meta: "Ada kamu gak di sini?", img: photos[0].src, look: "photo" } satisfies Banner] : []),
+    { href: "/events", chip: "Pemula welcome", title: "Baru pegang raket? Gas aja", meta: "Datang sendiri juga gak apa-apa", img: "/brand/nobe-cat.svg", look: "cat" },
+  ];
+
   // Urutan tampilnya ngikut pengaturan tab Beranda di panel admin.
   const section: Record<HomeSection, ReactNode> = {
     podium: recap && podium.length === 3 ? <Podium article={recap} rows={podium} /> : null,
     gallery: photos.length >= 3 ? (
-      <section className="overflow-hidden" aria-labelledby="foto-title">
+      <section id="foto" className="scroll-mt-24 overflow-hidden" aria-labelledby="foto-title">
         <SectionHead id="foto-title" title="Muka-muka NOBE" note="Geser terus, tap buat gedein." />
         <PhotoGallery photos={photos} strip />
       </section>
@@ -104,23 +129,15 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-nobe text-paper">
-        <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-end gap-x-3 px-4 pt-8 sm:px-6 md:grid-cols-[1.2fr_1fr] md:items-center md:pt-14">
-          <div className="col-span-2 md:col-span-1 md:pb-16">
-            <h1 className="font-display leading-none">
-              <Wordmark className="block h-auto w-full max-w-xl" />
-              <span className="mt-3 block font-sans text-sm font-bold sm:text-xl">Pawdel Club, now begin padel</span>
-            </h1>
-            <p className="mt-6 hidden max-w-md text-lg text-paper/90 md:block">{home.intro || DEFAULT_INTRO}</p>
-          </div>
-          <p className="self-center py-5 text-[0.95rem] leading-relaxed text-paper/90 md:hidden">{home.intro || DEFAULT_INTRO}</p>
-          <picture className="self-end">
-            {/* HP yang di-set "kurangi gerakan" dapat gambar diam */}
-            <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/nobe-mascot.png" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/nobe-cat.svg" alt="Maskot NOBE: kucing pakai headband lagi ngayun raket padel" width={488} height={383} className="mb-4 mt-4 h-auto w-36 md:mb-10 md:w-full" />
-          </picture>
+      <section className="overflow-hidden bg-nobe pb-3 text-paper sm:pb-6">
+        <div className="mx-auto max-w-6xl px-4 pb-6 pt-7 sm:px-6 sm:pb-10 sm:pt-12 md:grid md:grid-cols-[1.2fr_1fr] md:items-end md:gap-10">
+          <h1 className="font-display leading-none">
+            <Wordmark className="block h-auto w-full max-w-xl" />
+            <span className="mt-3 block font-sans text-sm font-bold sm:text-xl">Pawdel Club, now begin padel</span>
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-paper/90 sm:text-lg">{home.intro || DEFAULT_INTRO}</p>
         </div>
+        <BannerStrip banners={banners} />
       </section>
 
       <NextMatch event={next} label={next ? countdownLabel(next.date, next.time, today) : ""} joined={joined} />
