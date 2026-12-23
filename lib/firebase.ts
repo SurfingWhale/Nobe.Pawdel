@@ -3,9 +3,10 @@
 import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
 import {
   browserLocalPersistence,
+  browserPopupRedirectResolver,
   getAuth,
   GoogleAuthProvider,
-  setPersistence,
+  initializeAuth,
   signInWithPopup,
   signOut,
 } from "firebase/auth";
@@ -26,27 +27,28 @@ export const firebaseEnabled = Boolean(config.apiKey && config.projectId);
 
 const app = firebaseEnabled ? (getApps()[0] ?? initializeApp(config)) : null;
 
-export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
-
 /*
  * localStorage, bukan IndexedDB: popup Google bikin Safari nandain tab
  * pembukanya "hidden", dan persistence IndexedDB Firebase nge-throw
  * "Database is closing/hidden" persis setelah user milih akun. Pelajaran
  * dari situs untmd, dibawa ke sini dari awal.
+ *
+ * Dipasang di sini, BUKAN pas tombol login dipencet: kalau ada proses yang
+ * ditunggu antara pencetan dan popup, Safari iPhone ngeblokir popup-nya.
  */
-let persistence: Promise<void> | null = null;
-function ensurePersistence() {
-  if (!auth) return Promise.resolve();
-  persistence ??= setPersistence(auth, browserLocalPersistence).catch((e) =>
-    console.error("[firebase] persistence:", e),
-  );
-  return persistence;
-}
+export const auth = !app
+  ? null
+  : typeof window === "undefined"
+    ? getAuth(app)
+    : initializeAuth(app, {
+        persistence: browserLocalPersistence,
+        popupRedirectResolver: browserPopupRedirectResolver,
+      });
+export const db = app ? getFirestore(app) : null;
 
+/** Jangan taruh `await` apa pun sebelum signInWithPopup (lihat catatan di atas). */
 export async function loginWithGoogle() {
   if (!auth) throw new Error("Firebase belum di-setup");
-  await ensurePersistence();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   return signInWithPopup(auth, provider);
