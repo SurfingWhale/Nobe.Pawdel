@@ -37,7 +37,7 @@ export default async function EventsPage() {
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <div>
           <h2 className="mb-4 font-display text-2xl uppercase">Akan datang <span className="text-nobe">({upcoming.length})</span></h2>
-          <ScrollBox label="Event yang akan datang">
+          <ScrollBox label="Event yang akan datang" height={upcoming.length ? undefined : "h-56"}>
             {upcoming.length ? (
               <ul className="space-y-3">
                 {upcoming.map((e) => (

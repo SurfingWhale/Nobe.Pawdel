@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import { DESCRIPTION, SITE_NAME, SITE_URL, TAGLINE } from "@/lib/site";
 import "./globals.css";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"] });
 const archivoBlack = Archivo_Black({
   variable: "--font-archivo-black",
   weight: "400",

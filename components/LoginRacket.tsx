@@ -186,10 +186,10 @@ export default function LoginRacket() {
         onClick={open}
         data-dodge={dodge || undefined}
         aria-label={user ? "Akun kamu" : "Masuk dan ikut main"}
-        className="login-racket fixed right-4 z-40 flex items-center gap-1.5 rounded-full border border-ink/15 bg-ball py-1 pl-1.5 pr-3 text-xs font-extrabold text-ink block-shadow-sm sm:pr-4 sm:text-sm transition-transform hover:-translate-y-1"
+        className={`login-racket fixed right-4 z-40 flex items-center gap-1.5 rounded-full border-2 border-ink bg-ball py-1 text-xs font-extrabold text-ink transition-transform hover:-translate-y-1 sm:text-sm ${user ? "px-1.5" : "pl-1.5 pr-3 sm:pr-4"}`}
       >
         <Racket className="h-8 w-8 sm:h-10 sm:w-10" />
-        {!ready ? "Ikut main" : user ? `Hai, ${(first ?? "kamu").slice(0, 12)}` : "Masuk"}
+        {!ready ? "Ikut main" : user ? <span className="sr-only">Hai, {(first ?? "kamu").slice(0, 12)}</span> : "Masuk"}
       </button>
 
       <dialog
