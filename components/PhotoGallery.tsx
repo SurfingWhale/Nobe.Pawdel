@@ -1,5 +1,6 @@
 "use client";
 
+import { pic } from "@/lib/media";
 import { useEffect, useRef, useState } from "react";
 import LoopStrip from "./LoopStrip";
 
@@ -65,7 +66,7 @@ export default function PhotoGallery({ photos, strip = false }: { photos: Photo[
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt={p.caption || "Foto kegiatan"} loading="lazy" className="shimmer" />
+              <img {...pic(p.src, many ? "(min-width: 48rem) 22rem, 46vw" : "(min-width: 48rem) 45rem, 92vw")} alt={p.caption || "Foto kegiatan"} loading="lazy" className="shimmer" />
             </a>
             {p.caption ? <figcaption>{p.caption}</figcaption> : null}
           </figure>

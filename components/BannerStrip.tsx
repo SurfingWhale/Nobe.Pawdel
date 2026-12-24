@@ -1,5 +1,6 @@
 "use client";
 
+import { pic } from "@/lib/media";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import PlayPause from "./PlayPause";
@@ -41,7 +42,7 @@ export default function BannerStrip({ banners }: { banners: Banner[] }) {
               {b.look === "photo" ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.img} alt="" className="shimmer absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
+                  <img {...pic(b.img, "(min-width: 48rem) 46rem, 70vw")} alt="" className="shimmer absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
                   {/* Redup di bawah tulisan aja, biar kebaca di foto apa pun. */}
                   <span className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/30 to-transparent" />
                 </>
@@ -54,7 +55,7 @@ export default function BannerStrip({ banners }: { banners: Banner[] }) {
               </span>
               {b.look !== "photo" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={b.img} alt="" className={b.look === "flyer" ? "shimmer h-full w-[42%] shrink-0 border-l-2 border-ink bg-cream object-cover object-top" : "h-[82%] w-[46%] shrink-0 self-end object-contain object-bottom sm:mr-6"} />
+                <img {...pic(b.img, "(min-width: 48rem) 20rem, 42vw")} alt="" className={b.look === "flyer" ? "shimmer h-full w-[42%] shrink-0 border-l-2 border-ink bg-cream object-cover object-top" : "h-[82%] w-[46%] shrink-0 self-end object-contain object-bottom sm:mr-6"} />
               ) : null}
             </Link>
           </li>

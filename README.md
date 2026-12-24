@@ -16,6 +16,10 @@ https://nobepawdel.vercel.app (Vercel deploy otomatis dari `main`).
 - **Hasil main.** Tab Hasil: event terakhir langsung kebuka, isi poin, "Tayangin
   hasil". Bisa per match (poin, menang, dan bonus kehitung sendiri) atau total
   akhir. Panel yang sama juga muncul di tab Event kalau event-nya udah jalan. Podium beranda dan cerita recap-nya kebikin/keganti sendiri.
+- **Klasemen musim & kartu pemain.** `/klasemen` jumlahin poin semua recap yang
+  tayang, `/pemain/<nama>` nampilin kartu tiap orang plus gambar Story/Feed.
+  Orang dicocokin dari nama, jadi ejaannya harus sama tiap sesi. Awal musim
+  diatur di `lib/season.ts`.
 - **Cerita (artikel).** Tab Cerita: "Recap event" nyusun cerita dari data event,
   klasemen, dan jawaban singkat; "Tulis bebas" buat markdown ringan (`## judul`,
   `**tebal**`, dst.). Selalu bisa dibaca dan diedit sebelum tayang.
@@ -33,7 +37,7 @@ https://nobepawdel.vercel.app (Vercel deploy otomatis dari `main`).
 
 Next.js 16 (App Router) + Tailwind 4 + Firebase (Auth Google + Firestore).
 Gambar disimpen sebagai base64 di Firestore (`media/{id}`) dan disajikan lewat
-`/media/<id>` dengan cache CDN selamanya — gak perlu Storage berbayar.
+`/media/<id>` (`?w=400` = versi kecil WebP) dengan cache CDN selamanya — gak perlu Storage berbayar.
 
 Halaman publik dirender di server lewat REST Firestore publik
 (`lib/firestoreRest.ts`) dengan ISR 60 detik; panel admin minta revalidate

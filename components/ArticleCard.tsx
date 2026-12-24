@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatIsoDate } from "@/lib/format";
 import { articleImage } from "@/lib/markdown";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import type { Article } from "@/lib/types";
 
 export default function ArticleCard({ article }: { article: Article }) {
@@ -14,7 +14,7 @@ export default function ArticleCard({ article }: { article: Article }) {
         {articleImage(article) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={mediaUrl(articleImage(article))}
+            {...pic(mediaUrl(articleImage(article)), "(min-width: 40rem) 10rem, 7rem")}
             alt=""
             loading="lazy"
             className="shimmer h-full w-full bg-cream object-cover"

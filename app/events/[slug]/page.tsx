@@ -9,7 +9,7 @@ import ScrollBox from "@/components/ScrollBox";
 import { getEvent, listEvents, splitEvents } from "@/lib/firestoreRest";
 import { dateParts, eventState } from "@/lib/format";
 import { Markdown, plainText } from "@/lib/markdown";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import { FORMATS, shareImage } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 import JoinPanel from "./JoinPanel";
@@ -60,28 +60,17 @@ export default async function EventPage({ params }: Props) {
   return (
     <article>
       <CatIntro />
-      {/* Banner: flyer diblur jadi latar, flyer aslinya tampil utuh di depan */}
-      <section className="relative overflow-hidden border-b border-ink/15 bg-nobe-ink">
-        {ev.flyerId ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={mediaUrl(ev.flyerId)}
-            alt=""
-            aria-hidden
-            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
-          />
-        ) : null}
-        <div className="absolute inset-0 bg-gradient-to-b from-nobe/40 to-nobe-ink/80" aria-hidden />
+      <section className="border-b-2 border-ink bg-nobe">
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,26rem)_1fr] md:py-14">
           <div className="mx-auto w-full max-w-sm md:max-w-none">
             {ev.flyerId ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={mediaUrl(ev.flyerId)}
+                {...pic(mediaUrl(ev.flyerId), "(min-width: 48rem) 26rem, 92vw")}
                 alt={`Flyer ${ev.title}`}
                 width={ev.flyerW || undefined}
                 height={ev.flyerH || undefined}
-                className="max-h-[36rem] w-full rounded-2xl border border-ink/15 bg-paper object-contain block-shadow"
+                className="max-h-[36rem] w-full rounded-xl border-2 border-ink bg-paper object-contain"
               />
             ) : (
               <div className="grid aspect-[4/5] place-items-center rounded-2xl border border-ink/15 bg-nobe text-paper"><Wordmark className="h-auto w-3/4" /></div>

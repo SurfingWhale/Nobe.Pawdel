@@ -1,7 +1,7 @@
 "use client";
 
 import ScrollBox from "@/components/ScrollBox";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import { Btn } from "./ui";
 
 /** Pop-up milih foto yang udah ada. Tap foto = pilih atau lepas. */
@@ -29,7 +29,7 @@ export default function PhotoPicker({ title, ids, selected, onPick, onClose, chi
                 return (
                   <button key={id} type="button" onClick={() => onPick(id)} aria-pressed={on} aria-label={`Pilih foto ${i + 1}`} className={`relative overflow-hidden rounded-xl border-4 ${on ? "border-nobe" : "border-transparent"}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={mediaUrl(id)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                    <img {...pic(mediaUrl(id), "10rem")} alt="" loading="lazy" className="aspect-square w-full object-cover" />
                     {on ? <span className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-nobe text-sm font-bold text-paper">✓</span> : null}
                   </button>
                 );

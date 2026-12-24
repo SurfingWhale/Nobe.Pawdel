@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { dateParts } from "@/lib/format";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import type { ClubEvent } from "@/lib/types";
 
 export default function EventCard({ event, past = false }: { event: ClubEvent; past?: boolean }) {
@@ -15,7 +15,7 @@ export default function EventCard({ event, past = false }: { event: ClubEvent; p
         {event.flyerId ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={mediaUrl(event.flyerId)}
+            {...pic(mediaUrl(event.flyerId), "8rem")}
             alt={`Flyer ${event.title}`}
             loading="lazy"
             className="shimmer h-full w-full bg-cream object-cover"

@@ -19,3 +19,7 @@ export function catalogImage(events: { updatedAt: string }[], today: string, for
   const last = events.reduce((m, e) => (e.updatedAt > m ? e.updatedAt : m), "");
   return `/share/katalog/${format}?v=${today}-${events.length}-${version(last)}`;
 }
+
+export function playerImage(p: { slug: string; rank: number; points: number; sessions: number }, format: Format) {
+  return `/share/pemain/${p.slug}/${format}?v=${p.rank}-${p.points}-${p.sessions}`;
+}

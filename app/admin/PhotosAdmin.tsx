@@ -6,7 +6,7 @@ import ScrollBox from "@/components/ScrollBox";
 import { db } from "@/lib/firebase";
 import { MAX_GALLERY, parseGallery, resolveHomePhotos } from "@/lib/homeSettings";
 import { bodyMediaIds } from "@/lib/markdown";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import { deleteMedia, deleteUnused, revalidate, uploadPhoto } from "./adminApi";
 import PhotoPicker from "./PhotoPicker";
 import { Panel } from "./ui";
@@ -152,7 +152,7 @@ export default function PhotosAdmin({ dropped, onTaken }: { dropped: File[]; onT
             {photos.map((id, i) => (
               <li key={id} className="overflow-hidden rounded-xl border border-ink/20 bg-paper">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mediaUrl(id)} alt={`Foto galeri ${i + 1}`} loading="lazy" className="aspect-square w-full object-cover" />
+                <img {...pic(mediaUrl(id), "10rem")} alt={`Foto galeri ${i + 1}`} loading="lazy" className="aspect-square w-full object-cover" />
                 <div className="flex divide-x-2 divide-ink/15 border-t-2 border-ink">
                   <button type="button" className={act} disabled={busy || i === 0} onClick={() => move(id, "first")} aria-label={`Taruh foto ${i + 1} paling depan`}>⇤</button>
                   <button type="button" className={act} disabled={busy || i === 0} onClick={() => move(id, -1)} aria-label={`Majuin foto ${i + 1}`}>←</button>

@@ -7,6 +7,7 @@ import { fetchDoc } from "./firestoreRest";
 import { dateParts } from "./format";
 import { FORMATS, type Format } from "./share";
 import { SITE_URL } from "./site";
+import { SEASON, type Player } from "./season";
 import type { ClubEvent } from "./types";
 
 /**
@@ -22,7 +23,10 @@ const HOST = SITE_URL.replace(/^https?:\/\//, "");
 const fonts = Promise.all([
   readFile(join(process.cwd(), "assets/fonts/archivo-black.woff")),
   readFile(join(process.cwd(), "assets/fonts/archivo-bold.woff")),
+  readFile(join(process.cwd(), "assets/fonts/climate-crisis.woff")),
+  readFile(join(process.cwd(), "assets/fonts/graduate.ttf")),
 ]);
+const cat = readFile(join(process.cwd(), "assets/kucing.png")).then((b) => `data:image/png;base64,${b.toString("base64")}`);
 
 const wordmark = (color: string) =>
   `data:image/svg+xml;base64,${Buffer.from(
@@ -35,7 +39,7 @@ const clean = (s: string, max: number) => {
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
 };
 
-type Pic = { src: string; w: number; h: number; blur: string };
+type Pic = { src: string; w: number; h: number };
 
 async function loadPic(id: string, maxW: number): Promise<Pic | null> {
   if (!id) return null;
@@ -44,9 +48,7 @@ async function loadPic(id: string, maxW: number): Promise<Pic | null> {
     if (typeof d?.data !== "string" || !d.data) return null;
     const raw = Buffer.from(d.data, "base64");
     const { data, info } = await sharp(raw).resize({ width: maxW, withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true });
-    const blur = await sharp(raw).resize(160, 160, { fit: "cover" }).blur(9).modulate({ brightness: 0.6 }).jpeg().toBuffer();
-    const uri = (b: Buffer) => `data:image/jpeg;base64,${b.toString("base64")}`;
-    return { src: uri(data), w: info.width, h: info.height, blur: uri(blur) };
+    return { src: `data:image/jpeg;base64,${data.toString("base64")}`, w: info.width, h: info.height };
   } catch (e) {
     console.error("[banner] gambar gagal:", e);
     return null;
@@ -55,13 +57,15 @@ async function loadPic(id: string, maxW: number): Promise<Pic | null> {
 
 async function toJpeg(node: React.ReactElement, format: Format): Promise<Response> {
   const { w, h } = FORMATS[format];
-  const [black, bold] = await fonts;
+  const [black, bold, logo, varsity] = await fonts;
   const png = await new ImageResponse(node, {
     width: w,
     height: h,
     fonts: [
       { name: "Black", data: black, weight: 400, style: "normal" },
       { name: "Bold", data: bold, weight: 400, style: "normal" },
+      { name: "Logo", data: logo, weight: 400, style: "normal" },
+      { name: "Varsity", data: varsity, weight: 400, style: "normal" },
     ],
   }).arrayBuffer();
   const limit = format === "og" ? 280_000 : 1_500_000;
@@ -85,7 +89,28 @@ function fit(p: Pic, maxW: number, maxH: number) {
   return { width: Math.round(p.w * k), height: Math.round(p.h * k) };
 }
 
-const titleSize = (t: string, base: number) => Math.round(base * (t.length > 60 ? 0.55 : t.length > 36 ? 0.68 : t.length > 20 ? 0.84 : 1));
+/**
+ * Ukuran judul huruf logo: kata terpanjang harus muat selebar kotaknya, dan
+ * barisnya gak lebih dari `rows`. Lebar hurufnya sekitar 0,95 x tingginya.
+ */
+function fitTitle(t: string, box: number, base: number, rows: number) {
+  const longest = Math.max(...t.split(" ").map((x) => x.length));
+  const lines = (size: number) => {
+    let n = 1;
+    let used = 0;
+    for (const word of t.split(" ")) {
+      const wide = (word.length + (used ? 1 : 0)) * size * 0.95;
+      if (used && used + wide > box) {
+        n += 1;
+        used = word.length * size * 0.95;
+      } else used += wide;
+    }
+    return n;
+  };
+  let size = Math.min(base, box / (longest * 0.95));
+  while (size > 24 && lines(size) > rows) size -= 2;
+  return Math.floor(size);
+}
 
 export type BannerData = { eyebrow: string; title: string; lines: string[]; imageId: string; cta: string };
 
@@ -96,14 +121,13 @@ export async function itemBanner(d: BannerData, format: Format): Promise<Respons
   const story = format === "story";
   const title = clean(d.title, 90).toUpperCase();
   const lines = d.lines.map((l) => clean(l, wide ? 80 : 110)).filter(Boolean);
-  const size = titleSize(title, wide ? 76 : story ? 96 : 84);
   const box = pic ? (wide ? fit(pic, 520, h - 88) : fit(pic, w - 160, story ? 880 : 610)) : null;
   // Story: atas dan bawah dikosongin karena ketutup tombol Instagram/WhatsApp.
+  const size = fitTitle(title, wide ? w - 104 - (box ? box.width + 60 : 0) : w - 160, wide ? 66 : 88, wide ? 4 : 3);
   const pad = wide ? "44px 52px" : story ? "210px 80px 230px" : "56px 80px";
 
   return toJpeg(
     <div style={{ width: w, height: h, display: "flex", position: "relative", backgroundColor: GREEN, fontFamily: "Bold", color: PAPER }}>
-      {pic ? <img src={pic.blur} alt="" width={w} height={h} style={{ position: "absolute", top: 0, left: 0, objectFit: "cover" }} /> : null}
       <div style={{ width: w, height: h, display: "flex", flexDirection: wide ? "row" : "column", alignItems: "center", justifyContent: wide ? "flex-start" : "space-between", padding: pad, gap: wide ? 48 : 28 }}>
         {wide ? null : <img src={wordmark(PAPER)} alt="" width={380} height={63} />}
         {pic && box ? <img src={pic.src} alt="" {...box} style={{ border: `6px solid ${INK}`, borderRadius: 24 }} /> : null}
@@ -111,7 +135,7 @@ export async function itemBanner(d: BannerData, format: Format): Promise<Respons
           {wide ? <img src={wordmark(PAPER)} alt="" width={250} height={42} /> : null}
           <div style={{ display: "flex", flexDirection: "column", alignItems: wide ? "flex-start" : "center", gap: 16, width: "100%" }}>
             <div style={{ display: "flex", fontSize: wide ? 24 : 32, color: BALL }}>{clean(d.eyebrow, 60).toUpperCase()}</div>
-            <div style={{ display: "flex", justifyContent: wide ? "flex-start" : "center", fontFamily: "Black", fontSize: size, lineHeight: 1, width: "100%" }}>{title}</div>
+            <div style={{ display: "flex", justifyContent: wide ? "flex-start" : "center", fontFamily: "Logo", fontSize: size, lineHeight: 1.02, width: "100%" }}>{title}</div>
             {lines.map((l, i) => (
               <div key={i} style={{ display: "flex", fontSize: wide ? 28 : 36, lineHeight: 1.25 }}>{l}</div>
             ))}
@@ -160,7 +184,7 @@ export async function catalogBanner(events: ClubEvent[], format: Format): Promis
     <div style={{ width: w, height: h, display: "flex", flexDirection: wide ? "row" : "column", alignItems: wide ? "center" : "flex-start", justifyContent: "space-between", backgroundColor: GREEN, color: PAPER, fontFamily: "Bold", padding: wide ? "48px 52px" : format === "story" ? "220px 70px 240px" : "56px 70px", gap: 36 }}>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", ...(wide ? { height: "100%" } : {}), gap: 26 }}>
         <img src={wordmark(PAPER)} alt="" width={wide ? 270 : 400} height={wide ? 45 : 66} />
-        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Black", fontSize: wide ? 78 : format === "feed" ? 92 : 116, lineHeight: 0.95 }}>
+        <div style={{ display: "flex", flexDirection: "column", fontFamily: "Logo", fontSize: wide ? 58 : format === "feed" ? 92 : 112, lineHeight: 1 }}>
           <div style={{ display: "flex" }}>JADWAL</div>
           <div style={{ display: "flex", color: BALL }}>EVENT</div>
         </div>
@@ -168,6 +192,63 @@ export async function catalogBanner(events: ClubEvent[], format: Format): Promis
       </div>
       {list}
       {wide ? null : <div style={{ display: "flex", backgroundColor: BALL, color: INK, border: `5px solid ${INK}`, borderRadius: 999, padding: "16px 36px", fontSize: 34 }}>{`${HOST}/events`}</div>}
+    </div>,
+    format,
+  );
+}
+
+/** Kartu pemain. Pemimpin klasemen dapat kartu kuning, sisanya hijau. */
+export async function playerBanner(p: Player, format: Format): Promise<Response> {
+  const { w, h } = FORMATS[format];
+  const wide = format === "og";
+  const story = format === "story";
+  const top = p.rank === 1;
+  const [bg, fg, panel] = top ? [BALL, INK, GREEN] : [GREEN, PAPER, BALL];
+  const name = clean(p.name, 28).toUpperCase();
+  const pad = wide ? 52 : 80;
+  const textW = wide ? 640 : w - pad * 2;
+  const artW = wide ? 430 : story ? 860 : 700;
+  const artH = wide ? 470 : story ? 740 : 540;
+  const stats = [["Poin", p.points], ["Menang", p.won], ["Main", p.played], ["Sesi", p.sessions]] as const;
+  // Lengkungan logo, digambar sebagai SVG karena sudut lonjong gak didukung di sini.
+  const arch = `data:image/svg+xml;base64,${Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 500 395" preserveAspectRatio="none"><path d="M0 383V150C0 62 105 2 244 2S488 62 488 150V383Z" fill="${panel}" stroke="${INK}" stroke-width="7"/></svg>`,
+  ).toString("base64")}`;
+  const catW = Math.round(artH * 0.955);
+  const art = (
+    <div style={{ display: "flex", position: "relative", width: artW, height: artH, flexShrink: 0 }}>
+      <img src={arch} alt="" width={artW} height={Math.round(artH * 0.86)} style={{ position: "absolute", left: 0, bottom: 0 }} />
+      <img src={await cat} alt="" width={catW} height={artH} style={{ position: "absolute", left: Math.round((artW - catW) / 2), bottom: 8 }} />
+    </div>
+  );
+  const text = (
+    <div style={{ display: "flex", flexDirection: "column", width: textW, gap: wide ? 14 : 22 }}>
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 20 }}>
+        <div style={{ display: "flex", fontFamily: "Varsity", fontSize: wide ? 130 : 190, lineHeight: 0.8 }}>{`#${p.rank}`}</div>
+        <div style={{ display: "flex", fontSize: wide ? 26 : 38 }}>{`dari ${p.of} pemain, ${SEASON.name}`}</div>
+      </div>
+      <div style={{ display: "flex", fontFamily: "Logo", fontSize: fitTitle(name, textW, wide ? 92 : 150, 2), lineHeight: 1.02, marginTop: wide ? 10 : 16 }}>{name}</div>
+      <div style={{ display: "flex", border: `5px solid ${INK}`, borderRadius: 18, overflow: "hidden", backgroundColor: PAPER, color: INK }}>
+        {stats.map(([label, v], i) => (
+          <div key={label} style={{ display: "flex", flexDirection: "column", alignItems: "center", flexGrow: 1, flexBasis: 0, padding: wide ? "14px 0 12px" : "26px 0 22px", ...(i ? { borderLeft: `4px solid ${INK}` } : {}) }}>
+            <div style={{ display: "flex", fontFamily: "Varsity", fontSize: wide ? 50 : 82, lineHeight: 1 }}>{String(v)}</div>
+            <div style={{ display: "flex", fontSize: wide ? 20 : 30, marginTop: 6 }}>{label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+  return toJpeg(
+    <div style={{ width: w, height: h, display: "flex", flexDirection: wide ? "row" : "column", alignItems: "center", justifyContent: "space-between", backgroundColor: bg, color: fg, fontFamily: "Bold", padding: wide ? "48px 52px" : story ? "220px 80px 240px" : "52px 80px" }}>
+      {wide ? null : <img src={wordmark(fg)} alt="" width={330} height={55} />}
+      {wide ? null : art}
+      {wide ? (
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%" }}>
+          <img src={wordmark(fg)} alt="" width={230} height={38} />
+          {text}
+        </div>
+      ) : text}
+      {wide ? art : <div style={{ display: "flex", fontSize: 32 }}>{`${HOST}/klasemen`}</div>}
     </div>,
     format,
   );

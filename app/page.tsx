@@ -8,7 +8,7 @@ import { fetchDoc, listArticles, listEvents, listJoined, splitEvents } from "@/l
 import { countdownLabel, dateParts, todayJakarta } from "@/lib/format";
 import { DEFAULT_INTRO, parseGallery, parseHomeSettings, resolveHomePhotos, type HomeSection } from "@/lib/homeSettings";
 import { articleImage, bodyMediaIds } from "@/lib/markdown";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import { seasonTable } from "@/lib/season";
 import { readStandings } from "@/lib/standings";
 
@@ -109,7 +109,7 @@ export default async function Home() {
             <li key={p.title} className="w-56 md:w-auto">
               {picked.cards[i] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={mediaUrl(picked.cards[i])} alt="" loading="lazy" className="shimmer arch aspect-[4/5] w-full border-2 border-ink bg-cream object-cover object-[50%_25%]" />
+                <img {...pic(mediaUrl(picked.cards[i]), "(min-width: 48rem) 22rem, 14rem")} alt="" loading="lazy" className="shimmer arch aspect-[4/5] w-full border-2 border-ink bg-cream object-cover object-[50%_25%]" />
               ) : null}
               <div className="mt-3 flex items-start gap-3">
                 <span className="font-varsity text-4xl leading-none text-nobe" aria-hidden>{i + 1}</span>

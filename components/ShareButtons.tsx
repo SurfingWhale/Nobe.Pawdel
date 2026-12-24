@@ -17,14 +17,17 @@ export default function ShareButtons({
   text,
   banners,
   name,
+  open: startOpen = false,
 }: {
   url: string;
   text: string;
   banners: { story: string; feed: string };
   name: string;
+  /** Gambar Story & Feed langsung kebuka (kartu pemain: gambarnya yang utama). */
+  open?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const u = encodeURIComponent(url);
   const t = encodeURIComponent(text);
 

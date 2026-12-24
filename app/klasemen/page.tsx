@@ -22,6 +22,7 @@ export default async function SeasonPage() {
       <PageHead eyebrow={SEASON.name} title="Klasemen" note="Poin semua sesi dijumlah. Makin sering main, makin naik." art="/brand/piala.svg" />
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.6fr_1fr]">
         <section aria-label="Klasemen musim">
+          {rows.length ? <p className="mb-3 text-sm text-muted sm:text-base">Tap nama buat buka kartunya.</p> : null}
           {rows.length ? (
             <div role="table" aria-label={`Klasemen ${SEASON.name}`} className="overflow-hidden rounded-xl border-2 border-ink">
               <div role="row" className={`${COLS} border-b-2 border-ink bg-nobe py-3 text-xs font-bold text-paper sm:text-sm`}>
@@ -33,9 +34,12 @@ export default async function SeasonPage() {
               </div>
               <div role="rowgroup" tabIndex={0} className="enter max-h-[32rem] sm:max-h-[44rem] overflow-y-auto overscroll-y-contain">
                 {rows.map((r, i) => (
-                  <div role="row" key={r.name} className={`${COLS} py-3 sm:py-4 ${i ? "border-t border-ink/20" : "bg-ball"}`}>
+                  <div role="row" key={r.name} className={`relative ${COLS} py-3 sm:py-4 ${i ? "border-t border-ink/20" : "bg-ball"}`}>
                     <span role="cell" className="font-varsity text-xl leading-none sm:text-3xl">{i + 1}</span>
-                    <span role="cell" className="truncate text-lg font-bold sm:text-2xl">{r.name}</span>
+                    <span role="cell" className="truncate text-lg font-bold sm:text-2xl">
+                      {/* Area tap-nya sebaris penuh. */}
+                      {r.slug ? <Link href={`/pemain/${r.slug}`} className="after:absolute after:inset-0">{r.name}</Link> : r.name}
+                    </span>
                     <span role="cell" className="text-right text-sm sm:text-lg">{r.sessions}</span>
                     <span role="cell" className="text-right text-sm sm:text-lg">{r.won}</span>
                     <span role="cell" className="text-right font-varsity text-xl leading-none sm:text-3xl">{r.points}</span>

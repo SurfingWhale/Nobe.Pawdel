@@ -1,3 +1,5 @@
+Copyright 2020 The Climate Crisis Project Authors (https://github.com/dancoull/ClimateCrisis) (climate-crisis.woff, dikecilin ke huruf latin)
+Copyright (c) 2012, Eduardo Tunni (http://www.tipo.net.ar), with Reserved Font Name "Graduate" (graduate.ttf)
 Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo) Archivo-Italic[wdth,wght].ttf: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -1,9 +1,10 @@
-import { itemBanner } from "@/lib/banner";
-import { getArticle, getEvent } from "@/lib/firestoreRest";
+import { itemBanner, playerBanner } from "@/lib/banner";
+import { getArticle, getEvent, listArticles } from "@/lib/firestoreRest";
 import { dateParts, eventState, formatIsoDate } from "@/lib/format";
+import { getPlayer } from "@/lib/season";
 import { isFormat } from "@/lib/share";
 
-/** Banner satu event/artikel: /share/events/<slug>/og|feed|story */
+/** Banner satu event/artikel/pemain: /share/events/<slug>/og|feed|story */
 export async function GET(_req: Request, ctx: { params: Promise<{ kind: string; slug: string; format: string }> }) {
   const { kind, slug, format } = await ctx.params;
   if (isFormat(format)) {
@@ -22,6 +23,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ kind: string; 
           format,
         );
       }
+    }
+    if (kind === "pemain") {
+      const p = getPlayer(await listArticles(), slug);
+      if (p) return playerBanner(p, format);
     }
     if (kind === "articles") {
       const a = await getArticle(slug);

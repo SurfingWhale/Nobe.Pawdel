@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { dateParts, formatIsoDate } from "@/lib/format";
 import { articleImage } from "@/lib/markdown";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import type { StandingRow } from "@/lib/standings";
 import type { SeasonRow } from "@/lib/season";
 import type { Article, ClubEvent } from "@/lib/types";
@@ -86,7 +86,7 @@ export function FlyerCard({ event, past }: { event: ClubEvent; past: boolean }) 
   return (
     <Link href={`/events/${event.slug}`} className="press block w-40 sm:w-56">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={event.flyerId ? mediaUrl(event.flyerId) : "/brand/nobe-mascot.png"} alt={`Flyer ${event.title}`} loading="lazy" className={`${cover} aspect-[4/5] ${past ? "opacity-60 grayscale" : ""}`} />
+      <img {...pic(event.flyerId ? mediaUrl(event.flyerId) : "/brand/nobe-mascot.png", "(min-width: 40rem) 14rem, 10rem")} alt={`Flyer ${event.title}`} loading="lazy" className={`${cover} aspect-[4/5] ${past ? "opacity-60 grayscale" : ""}`} />
       <h3 className="mt-3 line-clamp-2 break-words font-bold leading-snug">{event.title}</h3>
       <p className="mt-0.5 text-sm text-muted">{Number(d.day)} {d.month.charAt(0) + d.month.slice(1).toLowerCase()}{past ? ", selesai" : ""}</p>
     </Link>
@@ -99,7 +99,7 @@ export function StoryCard({ article }: { article: Article }) {
   return (
     <Link href={`/articles/${article.slug}`} className="press block w-60 sm:w-80">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img ? mediaUrl(img) : "/brand/nobe-mascot.png"} alt="" loading="lazy" className={`aspect-[4/3] w-full rounded-lg ${img ? "shimmer bg-cream object-cover" : "bg-nobe object-contain"}`} />
+      <img {...pic(img ? mediaUrl(img) : "/brand/nobe-mascot.png", "(min-width: 40rem) 20rem, 13rem")} alt="" loading="lazy" className={`aspect-[4/3] w-full rounded-lg ${img ? "shimmer bg-cream object-cover" : "bg-nobe object-contain"}`} />
       <h3 className="mt-3 title line-clamp-3 break-words text-lg sm:text-xl">{article.title}</h3>
       <p className="mt-1 text-sm text-muted">{formatIsoDate(article.publishedAt)}</p>
     </Link>

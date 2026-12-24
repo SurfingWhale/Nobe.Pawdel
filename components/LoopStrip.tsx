@@ -1,5 +1,6 @@
 "use client";
 
+import { pic } from "@/lib/media";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Photo } from "./PhotoGallery";
 import PlayPause from "./PlayPause";
@@ -101,7 +102,7 @@ export default function LoopStrip({ photos, onOpen }: { photos: Photo[]; onOpen:
               aria-label={`Perbesar foto ${(i % n) + 1}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt="" loading="lazy" draggable={false} className="shimmer" />
+              <img {...pic(p.src, "(min-width: 48rem) 20rem, 13rem")} alt="" loading="lazy" draggable={false} className="shimmer" />
             </button>
           );
         })}

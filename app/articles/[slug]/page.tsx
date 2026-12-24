@@ -5,7 +5,7 @@ import ShareButtons from "@/components/ShareButtons";
 import { getArticle } from "@/lib/firestoreRest";
 import { formatIsoDate } from "@/lib/format";
 import { Markdown, plainText } from "@/lib/markdown";
-import { mediaUrl } from "@/lib/media";
+import { mediaUrl, pic } from "@/lib/media";
 import { FORMATS, shareImage } from "@/lib/share";
 import { SITE_URL } from "@/lib/site";
 
@@ -54,7 +54,7 @@ export default async function ArticlePage({ params }: Props) {
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         {a.coverId ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={mediaUrl(a.coverId)} alt="" className="mb-10 w-full rounded-3xl border border-ink/15 block-shadow" />
+          <img {...pic(mediaUrl(a.coverId), "(min-width: 48rem) 45rem, 92vw")} alt="" className="mb-10 w-full rounded-3xl border border-ink/15 block-shadow" />
         ) : null}
         <div className="prose-nobe">
           <Markdown source={a.body} />

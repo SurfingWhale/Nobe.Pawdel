@@ -32,7 +32,10 @@ export async function POST(req: Request) {
   }
   const list = Array.isArray(paths) ? paths.filter((p): p is string => typeof p === "string" && PATH_RE.test(p)).slice(0, 10) : [];
   for (const p of list) revalidatePath(p);
-  // Klasemen musim dihitung dari isi cerita.
-  if (list.some((p) => p.startsWith("/articles"))) revalidatePath("/klasemen");
+  // Klasemen musim & kartu pemain dihitung dari isi cerita.
+  if (list.some((p) => p.startsWith("/articles"))) {
+    revalidatePath("/klasemen");
+    revalidatePath("/pemain/[slug]", "page");
+  }
   return NextResponse.json({ revalidated: list });
 }
